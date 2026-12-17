@@ -5,6 +5,7 @@ import { auth } from "./firebase";
 import { useAuth } from "./context/AuthContext";
 import Login from "./components/Login";
 import Sidebar from "./components/Sidebar";
+import { useBackupDownload } from "./hooks/useBackupDownload";
 
 // Signed-in pages load on demand so the sign-in screen doesn't wait for them.
 const Dashboard = lazy(() => import("./components/Dashboard"));
@@ -133,9 +134,11 @@ function MobileTabs() {
 }
 
 function AppShell({ user }) {
+  const { downloadBackup, backingUp } = useBackupDownload();
+
   return (
     <div className="tt-mesh flex h-[100dvh] max-h-[100dvh] min-h-0 w-full overflow-hidden">
-      <Sidebar user={user} />
+      <Sidebar user={user} onBackup={downloadBackup} backingUp={backingUp} />
       <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <header
           className="tt-mobile-header flex shrink-0 items-center justify-between gap-3 py-3 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(0.75rem,env(safe-area-inset-top))] md:hidden"
@@ -149,13 +152,29 @@ function AppShell({ user }) {
               <span className="bg-gradient-to-r from-[var(--accent-bright)] to-[var(--violet)] bg-clip-text text-transparent">Tracker</span>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => signOut(auth)}
-            className="tt-btn-ghost min-h-10 rounded-xl px-3 text-xs font-semibold text-[var(--muted)] hover:text-[var(--accent)]"
-          >
-            Sign out
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={downloadBackup}
+              disabled={backingUp}
+              aria-label="Download backup of all your data"
+              className="tt-btn-ghost flex min-h-10 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-[var(--muted)] hover:text-[var(--accent)] disabled:cursor-wait disabled:opacity-70"
+            >
+              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M12 3v12" />
+                <path d="M7 10l5 5 5-5" />
+                <path d="M5 21h14" />
+              </svg>
+              {backingUp ? "Saving…" : "Backup"}
+            </button>
+            <button
+              type="button"
+              onClick={() => signOut(auth)}
+              className="tt-btn-ghost min-h-10 rounded-xl px-3 text-xs font-semibold text-[var(--muted)] hover:text-[var(--accent)]"
+            >
+              Sign out
+            </button>
+          </div>
         </header>
         <main className="isolate min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch]">
           <Suspense fallback={<PageFallback />}>

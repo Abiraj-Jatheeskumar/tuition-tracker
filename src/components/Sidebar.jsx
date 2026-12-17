@@ -60,7 +60,7 @@ const navItems = [
   },
 ];
 
-export default function Sidebar({ user }) {
+export default function Sidebar({ user, onBackup, backingUp = false }) {
   async function handleSignOut() {
     try {
       await signOut(auth);
@@ -177,6 +177,25 @@ export default function Sidebar({ user }) {
               )}
             </div>
           </div>
+          <div className="h-px bg-[linear-gradient(90deg,transparent,rgba(28,27,24,0.08),transparent)]" aria-hidden />
+          <button
+            type="button"
+            onClick={onBackup}
+            disabled={backingUp}
+            className="group flex w-full items-center gap-2.5 px-3.5 py-3 text-left font-display text-[0.8125rem] font-semibold text-[var(--muted)] outline-none transition-colors duration-200 hover:bg-[rgba(26,122,92,0.06)] hover:text-[var(--accent)] focus-visible:bg-[rgba(26,122,92,0.06)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent-bright)] disabled:cursor-wait disabled:opacity-70"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[rgba(28,27,24,0.06)] bg-white/80 text-[var(--muted)] shadow-sm transition-[border-color,background-color,color] duration-200 group-hover:border-[rgba(26,122,92,0.22)] group-hover:bg-[rgba(232,248,239,0.7)] group-hover:text-[var(--accent)]">
+              <svg className="h-[1.05rem] w-[1.05rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M12 3v12" />
+                <path d="M7 10l5 5 5-5" />
+                <path d="M5 21h14" />
+              </svg>
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block leading-tight">{backingUp ? "Preparing backup…" : "Download backup"}</span>
+              <span className="mt-0.5 block text-[10px] font-normal text-[var(--muted)]/90 group-hover:text-[var(--accent)]/80">All your data as one file</span>
+            </span>
+          </button>
           <div className="h-px bg-[linear-gradient(90deg,transparent,rgba(28,27,24,0.08),transparent)]" aria-hidden />
           <button
             type="button"
