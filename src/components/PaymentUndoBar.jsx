@@ -44,7 +44,7 @@ export default function PaymentUndoBar({
       className="fixed left-4 right-4 z-[96] animate-[fadeIn_0.25s_ease-out]"
       style={{ bottom: "calc(5.75rem + env(safe-area-inset-bottom, 0px))" }}
     >
-      <div className="tt-card-solid mx-auto flex max-w-lg flex-col gap-3 rounded-xl border-[rgba(26,122,92,0.35)] px-4 py-3 shadow-lg shadow-emerald-900/15 sm:flex-row sm:items-center sm:justify-between">
+      <div className="tt-card-solid mx-auto flex max-w-lg flex-col gap-3 rounded-xl border-[rgba(29,53,134,0.35)] px-4 py-3 shadow-lg shadow-slate-900/15 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm font-semibold leading-snug text-[var(--text)]">{summaryLine}</p>
         <div className="flex shrink-0 items-center gap-2">
           <button

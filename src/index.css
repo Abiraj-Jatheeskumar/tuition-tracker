@@ -2,28 +2,42 @@
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  /* Numbers use Poppins too: rounder and friendlier than a code font. */
+  --font-mono: "Poppins", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-brand: "Montserrat", "Poppins", ui-sans-serif, sans-serif;
+  --font-script: "Yellowtail", "Brush Script MT", cursive;
 }
 
+/* "ICT with Abiraj" brand: deep navy surfaces, gold highlights, light content cards. */
 :root {
-  --bg: #f2efe8;
-  --bg-deep: #e8e4db;
+  --bg: #f7f5ef;
+  --bg-deep: #e9eef8;
   --surface: #ffffff;
-  --surface-glass: rgba(255, 255, 255, 0.82);
-  --border: rgba(24, 22, 18, 0.09);
-  --text: #12110e;
-  --muted: #636057;
-  --accent: #0c412f;
-  --accent-hover: #0a3527;
-  --accent-bright: #16805d;
-  --accent-light: rgba(13, 74, 53, 0.1);
-  --accent-glow: rgba(22, 129, 95, 0.38);
-  --violet: #5b61e8;
-  --cyan: #0891b2;
+  --surface-glass: rgba(255, 255, 255, 0.86);
+  --border: rgba(15, 23, 42, 0.09);
+  --text: #0e1530;
+  --muted: #5a6380;
+  --accent: #15296b;
+  --accent-hover: #0f1f55;
+  --accent-bright: #f5b301;
+  --accent-light: rgba(21, 41, 107, 0.1);
+  --accent-glow: rgba(245, 179, 1, 0.45);
+  --violet: #ff8f1f;
+  --cyan: #ffd451;
   --red: #b42318;
   --red-light: #fef2f2;
   --radius-app: 1.125rem;
+
+  --navy-950: #060b1d;
+  --navy-900: #0a1430;
+  --navy-800: #0f1d45;
+  --navy-700: #172a63;
+  --gold: #f5b301;
+  --gold-soft: #ffd451;
+  --gold-deep: #e09a00;
+  --on-navy: #f4f6ff;
+  --on-navy-muted: rgba(214, 222, 250, 0.72);
 }
 
 html {
@@ -38,7 +52,7 @@ html {
 }
 
 ::selection {
-  background-color: rgba(22, 129, 95, 0.2);
+  background-color: rgba(245, 179, 1, 0.32);
 }
 
 body {
@@ -82,20 +96,20 @@ input[type="button"] {
   background:
     radial-gradient(
       ellipse 980px 560px at 88% -6%,
-      rgba(91, 97, 232, 0.12),
+      rgba(21, 41, 107, 0.14),
       transparent 58%
     ),
     radial-gradient(
       ellipse 760px 520px at -4% 102%,
-      rgba(22, 129, 95, 0.16),
+      rgba(245, 179, 1, 0.13),
       transparent 56%
     ),
     radial-gradient(
       circle 380px at 38% 58%,
-      rgba(8, 145, 178, 0.07),
+      rgba(59, 91, 219, 0.06),
       transparent 72%
     ),
-    linear-gradient(168deg, var(--bg) 0%, #ebe6dd 48%, var(--bg-deep) 100%);
+    linear-gradient(175deg, var(--bg) 0%, #f1f2f4 45%, var(--bg-deep) 100%);
 }
 
 .tt-mesh > * {
@@ -105,7 +119,22 @@ input[type="button"] {
 
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
+}
+
+/* Bold italic titles, like "ABIRAJ" in the brand artwork. */
+.font-brand {
+  font-family: var(--font-brand);
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+
+/* Brush script for small accents ("with", greetings). */
+.font-script {
+  font-family: var(--font-script);
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
 /* Numbers, Rupees, times, IDs — readable mono + aligned figures */
@@ -115,9 +144,9 @@ input[type="button"] {
   font-variant-numeric: tabular-nums lining-nums;
   font-feature-settings:
     "tnum" 1,
-    "lnum" 1,
-    "calt" 1;
-  letter-spacing: -0.035em;
+    "lnum" 1;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 /* Page shell — safe areas for notched phones + room for bottom tab bar */
@@ -145,17 +174,18 @@ input[type="button"] {
 }
 
 .tt-heading {
-  font-family: var(--font-display);
+  font-family: var(--font-brand);
+  font-style: italic;
   font-size: clamp(1.5rem, 4.2vw + 0.95rem, 1.6875rem);
-  font-weight: 800;
-  letter-spacing: -0.038em;
+  font-weight: 900;
+  letter-spacing: -0.01em;
   line-height: 1.18;
   color: transparent;
   background-image: linear-gradient(
     118deg,
     var(--text) 0%,
-    #173d32 50%,
-    var(--accent-bright) 100%
+    #1d3586 60%,
+    #2c4bb3 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
@@ -200,7 +230,7 @@ input[type="button"] {
   backdrop-filter: blur(22px) saturate(1.15);
   -webkit-backdrop-filter: blur(22px) saturate(1.15);
   box-shadow:
-    0 16px 48px -20px rgba(13, 74, 53, 0.2),
+    0 16px 48px -20px rgba(21, 41, 107, 0.2),
     0 6px 16px -6px rgba(15, 23, 42, 0.06),
     inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
@@ -225,7 +255,7 @@ input[type="button"] {
   .tt-card-hover:hover {
     transform: translateY(-2px);
     box-shadow:
-      0 20px 48px -20px rgba(13, 74, 53, 0.22),
+      0 20px 48px -20px rgba(21, 41, 107, 0.24),
       0 8px 16px -8px rgba(0, 0, 0, 0.08);
   }
 }
@@ -244,7 +274,7 @@ input[type="button"] {
   );
   padding: 1rem 1.125rem;
   box-shadow:
-    0 10px 36px -14px rgba(13, 74, 53, 0.14),
+    0 10px 36px -14px rgba(21, 41, 107, 0.16),
     inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
@@ -255,36 +285,129 @@ input[type="button"] {
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(
-    90deg,
-    var(--accent-bright),
-    var(--violet),
-    var(--cyan)
-  );
-  opacity: 0.9;
+  background: linear-gradient(90deg, var(--gold-soft), var(--gold), var(--violet));
+  opacity: 0.95;
+}
+
+/* Coloured tiles: each summary gets its own soft tint, accent line and icon bubble. */
+.tt-stat[data-tone] {
+  border-color: var(--tone-border);
+  background: linear-gradient(155deg, var(--tone-bg) 0%, #ffffff 78%);
+  box-shadow:
+    0 14px 34px -20px var(--tone-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.tt-stat[data-tone]::before {
+  background: linear-gradient(90deg, var(--tone-2), var(--tone));
+}
+
+.tt-stat[data-tone="blue"] {
+  --tone: #2c4bb3;
+  --tone-2: #6a8dff;
+  --tone-bg: #e8eeff;
+  --tone-border: rgba(44, 75, 179, 0.16);
+  --tone-shadow: rgba(44, 75, 179, 0.45);
+}
+
+.tt-stat[data-tone="violet"] {
+  --tone: #7c3aed;
+  --tone-2: #b48cff;
+  --tone-bg: #f1eaff;
+  --tone-border: rgba(124, 58, 237, 0.16);
+  --tone-shadow: rgba(124, 58, 237, 0.4);
+}
+
+.tt-stat[data-tone="gold"] {
+  --tone: #d98f00;
+  --tone-2: #ffd451;
+  --tone-bg: #fff3d1;
+  --tone-border: rgba(217, 143, 0, 0.25);
+  --tone-shadow: rgba(217, 143, 0, 0.45);
+}
+
+.tt-stat[data-tone="teal"] {
+  --tone: #0c9b7a;
+  --tone-2: #3fd6ad;
+  --tone-bg: #e1f7ef;
+  --tone-border: rgba(12, 155, 122, 0.18);
+  --tone-shadow: rgba(12, 155, 122, 0.4);
+}
+
+.tt-stat[data-tone="coral"] {
+  --tone: #e0433f;
+  --tone-2: #ff8f7a;
+  --tone-bg: #ffe9e5;
+  --tone-border: rgba(224, 67, 63, 0.2);
+  --tone-shadow: rgba(224, 67, 63, 0.4);
+}
+
+.tt-stat-icon {
+  display: grid;
+  height: 2.125rem;
+  width: 2.125rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 0.75rem;
+  color: #fff;
+  background: linear-gradient(135deg, var(--tone-2, var(--gold-soft)), var(--tone, var(--gold)));
+  box-shadow: 0 8px 16px -8px var(--tone-shadow, rgba(245, 179, 1, 0.5));
+}
+
+.tt-stat-icon svg {
+  height: 1.1rem;
+  width: 1.1rem;
+}
+
+.tt-stat-value {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 5.6vw + 0.1rem, 1.5rem);
+  white-space: nowrap;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--text);
+}
+
+.tt-stat[data-tone="gold"] .tt-stat-value {
+  color: #8a5a00;
+}
+
+@media (min-width: 640px) {
+  .tt-stat-value {
+    font-size: 1.75rem;
+  }
+}
+
+/* Phones: two stat tiles per row, tighter padding. */
+@media (max-width: 639px) {
+  .tt-stat {
+    padding: 0.8rem 0.875rem;
+  }
 }
 
 /* Collect / success ribbons */
 .tt-banner {
   border-radius: 1rem;
-  border: 1px solid rgba(13, 74, 53, 0.28);
+  border: 1px solid rgba(245, 179, 1, 0.5);
   background: linear-gradient(
     135deg,
-    rgba(232, 242, 235, 0.95) 0%,
-    rgba(220, 252, 231, 0.75) 100%
+    rgba(255, 249, 228, 0.98) 0%,
+    rgba(255, 236, 179, 0.82) 100%
   );
-  box-shadow: 0 8px 28px -12px rgba(13, 74, 53, 0.25);
+  box-shadow: 0 8px 28px -12px rgba(224, 154, 0, 0.35);
 }
 
 .tt-btn-accent {
   min-height: 2.75rem;
   border-radius: 0.75rem;
-  background: linear-gradient(135deg, var(--accent-bright) 0%, var(--accent) 100%);
+  background: linear-gradient(135deg, var(--gold-soft) 0%, var(--gold) 55%, var(--gold-deep) 100%);
   padding-left: 1rem;
   padding-right: 1rem;
   font-size: 0.875rem;
-  font-weight: 600;
-  color: #fff;
+  font-weight: 700;
+  color: var(--navy-900);
   box-shadow: 0 4px 16px -4px var(--accent-glow);
   transition:
     transform 0.15s ease,
@@ -339,13 +462,14 @@ input[type="button"] {
 .tt-btn-dark {
   min-height: 2.75rem;
   border-radius: 0.75rem;
-  background: linear-gradient(135deg, #1c1917 0%, #292524 100%);
+  border: 1px solid rgba(245, 179, 1, 0.35);
+  background: linear-gradient(135deg, #1d3586 0%, var(--navy-800) 55%, var(--navy-900) 100%);
   padding-left: 1.5rem;
   padding-right: 1.5rem;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 700;
   color: #fff;
-  box-shadow: 0 4px 20px -6px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 6px 22px -8px rgba(10, 20, 48, 0.55);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -384,8 +508,8 @@ input[type="button"] {
 }
 
 .tt-input:focus {
-  border-color: rgba(13, 74, 53, 0.45);
-  box-shadow: 0 0 0 3px rgba(13, 74, 53, 0.12);
+  border-color: rgba(21, 41, 107, 0.5);
+  box-shadow: 0 0 0 3px rgba(245, 179, 1, 0.25);
 }
 
 select.tt-input {
@@ -416,53 +540,57 @@ select.month-filter {
 }
 
 .tt-sidebar {
-  border-right: 1px solid rgba(28, 27, 24, 0.07);
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(24px) saturate(1.1);
-  -webkit-backdrop-filter: blur(24px) saturate(1.1);
-  box-shadow:
-    4px 0 40px -16px rgba(15, 23, 42, 0.08),
-    inset -1px 0 0 rgba(255, 255, 255, 0.5);
+  border-right: 1px solid rgba(245, 179, 1, 0.14);
+  color: var(--on-navy);
 }
 
 .tt-sidebar-rail {
-  background: linear-gradient(180deg, rgba(255, 252, 248, 0.97) 0%, rgba(250, 248, 242, 0.92) 45%, rgba(245, 242, 234, 0.88) 100%);
-  box-shadow:
-    8px 0 48px -24px rgba(13, 74, 53, 0.12),
-    inset -1px 0 0 rgba(255, 255, 255, 0.65),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  background:
+    radial-gradient(ellipse 260px 200px at 50% -40px, rgba(245, 179, 1, 0.2), transparent 70%),
+    linear-gradient(180deg, var(--navy-800) 0%, var(--navy-900) 55%, var(--navy-950) 100%);
+  box-shadow: 8px 0 48px -24px rgba(6, 11, 29, 0.55);
 }
 
+/* Navy page header with a gold glow, like the brand artwork. */
 .tt-page-hero {
   position: relative;
-  padding: clamp(1.25rem, 3.5vw, 1.75rem) clamp(1rem, 3vw, 1.625rem);
+  padding: clamp(1.1rem, 3.2vw, 1.6rem) clamp(1.1rem, 3vw, 1.625rem);
   border-radius: 1.25rem;
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(245, 179, 1, 0.24);
+  color: var(--on-navy);
   background:
-    linear-gradient(
-      148deg,
-      rgba(255, 255, 255, 0.96) 0%,
-      rgba(252, 250, 244, 0.88) 45%,
-      rgba(239, 244, 250, 0.55) 100%
-    );
-  backdrop-filter: blur(16px);
+    radial-gradient(ellipse 420px 220px at 100% 0%, rgba(245, 179, 1, 0.3), transparent 70%),
+    radial-gradient(ellipse 380px 220px at -10% 130%, rgba(59, 91, 219, 0.4), transparent 70%),
+    linear-gradient(150deg, #13245e 0%, var(--navy-800) 50%, var(--navy-900) 100%);
   box-shadow:
-    0 20px 50px -32px rgba(13, 74, 53, 0.22),
-    0 10px 24px -16px rgba(15, 23, 42, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    0 24px 50px -30px rgba(8, 17, 49, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .tt-page-hero .tt-heading {
-  font-size: clamp(1.5rem, 4.5vw + 0.65rem, 1.8125rem);
+  font-size: clamp(1.625rem, 4.5vw + 0.75rem, 2rem);
+  padding-right: 0.15em; /* room for the italic overhang under background-clip */
+  background-image: linear-gradient(118deg, #ffffff 0%, #ffffff 50%, var(--gold-soft) 100%);
+}
+
+.tt-page-hero .tt-sub {
+  color: var(--on-navy-muted);
 }
 
 .tt-page-hero .tt-page-hero-eyebrow + .tt-heading {
   margin-top: 0.35rem;
 }
 
+@media (max-width: 767px) {
+  .tt-page-hero .tt-sub {
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+}
+
 .scrollbar-thin {
   scrollbar-width: thin;
-  scrollbar-color: rgba(13, 74, 53, 0.28) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
 }
 
 .scrollbar-thin::-webkit-scrollbar {
@@ -471,7 +599,7 @@ select.month-filter {
 
 .scrollbar-thin::-webkit-scrollbar-thumb {
   border-radius: 9999px;
-  background: rgba(13, 74, 53, 0.22);
+  background: rgba(255, 255, 255, 0.16);
 }
 
 .tt-nav-link {
@@ -491,7 +619,7 @@ select.month-filter {
 }
 
 .tt-nav-link:hover {
-  background: rgba(13, 74, 53, 0.06);
+  background: rgba(21, 41, 107, 0.06);
 }
 
 .tt-nav-link.tt-active {
@@ -499,27 +627,67 @@ select.month-filter {
   color: var(--accent);
   background: linear-gradient(
     135deg,
-    rgba(13, 74, 53, 0.12) 0%,
-    rgba(99, 102, 241, 0.06) 100%
+    rgba(21, 41, 107, 0.12) 0%,
+    rgba(245, 179, 1, 0.08) 100%
   );
-  box-shadow: inset 0 0 0 1px rgba(13, 74, 53, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(21, 41, 107, 0.12);
 }
 
 .tt-mobile-nav {
-  border-top: 1px solid rgba(28, 27, 24, 0.07);
-  background: rgba(255, 255, 255, 0.88);
+  border-top: 1px solid rgba(15, 23, 42, 0.07);
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(20px) saturate(1.12);
   -webkit-backdrop-filter: blur(20px) saturate(1.12);
-  box-shadow:
-    0 -10px 40px -16px rgba(15, 23, 42, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  box-shadow: 0 -12px 36px -18px rgba(15, 29, 69, 0.25);
 }
 
 .tt-mobile-header {
-  border-bottom: 1px solid rgba(28, 27, 24, 0.07);
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(16px) saturate(1.08);
-  -webkit-backdrop-filter: blur(16px) saturate(1.08);
+  border-bottom: 1px solid rgba(245, 179, 1, 0.18);
+  color: var(--on-navy);
+  background:
+    radial-gradient(ellipse 220px 90px at 100% 0%, rgba(245, 179, 1, 0.16), transparent 70%),
+    linear-gradient(180deg, var(--navy-800) 0%, var(--navy-900) 100%);
+}
+
+/* Small square icon buttons on navy (header). */
+.tt-icon-btn-navy {
+  display: inline-flex;
+  height: 2.5rem;
+  min-width: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 0 0.625rem;
+  color: var(--on-navy);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.tt-icon-btn-navy:hover:not(:disabled) {
+  border-color: rgba(245, 179, 1, 0.5);
+  color: var(--gold-soft);
+}
+
+.tt-icon-btn-navy:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Round brand photo with a gold ring. */
+.tt-brand-avatar {
+  border-radius: 9999px;
+  object-fit: cover;
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 0 18px -2px rgba(245, 179, 1, 0.55);
 }
 
 @keyframes toast-in {
@@ -557,8 +725,8 @@ select.month-filter {
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 9999px;
-  border: 3px solid rgba(13, 74, 53, 0.15);
-  border-top-color: var(--accent-bright);
+  border: 3px solid rgba(21, 41, 107, 0.15);
+  border-top-color: var(--gold);
   animation: spin-slow 0.85s linear infinite;
 }
 
@@ -628,20 +796,19 @@ select.month-filter {
   border-radius: 1.5rem;
   background: linear-gradient(
     135deg,
-    rgba(22, 129, 93, 0.55) 0%,
-    rgba(91, 97, 232, 0.42) 42%,
-    rgba(8, 145, 178, 0.38) 100%
+    rgba(255, 212, 81, 0.95) 0%,
+    rgba(245, 179, 1, 0.55) 45%,
+    rgba(224, 154, 0, 0.85) 100%
   );
   padding: 2px;
   box-shadow:
-    0 28px 64px -28px rgba(13, 74, 53, 0.45),
-    0 12px 32px -16px rgba(91, 97, 232, 0.15),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    0 30px 70px -30px rgba(245, 179, 1, 0.45),
+    0 12px 32px -16px rgba(6, 11, 29, 0.6);
 }
 
 .tt-login-card-inner {
   border-radius: calc(1.5rem - 2px);
-  background: linear-gradient(168deg, rgba(255, 255, 255, 0.99) 0%, rgba(252, 250, 246, 0.97) 45%, rgba(239, 244, 250, 0.45) 100%);
+  background: linear-gradient(168deg, #ffffff 0%, #fbfcff 55%, #f1f4fc 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
@@ -653,7 +820,7 @@ select.month-filter {
   background: linear-gradient(180deg, #fff 0%, #fafaf9 100%);
   box-shadow:
     0 2px 4px -1px rgba(0, 0, 0, 0.06),
-    0 8px 24px -8px rgba(13, 74, 53, 0.2);
+    0 8px 24px -8px rgba(21, 41, 107, 0.2);
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease,
@@ -662,10 +829,10 @@ select.month-filter {
 
 .tt-login-google-btn:hover:not(:disabled) {
   transform: translateY(-2px);
-  border-color: rgba(22, 129, 93, 0.28);
+  border-color: rgba(245, 179, 1, 0.6);
   box-shadow:
     0 4px 8px -2px rgba(0, 0, 0, 0.08),
-    0 16px 36px -12px rgba(13, 74, 53, 0.28);
+    0 16px 36px -12px rgba(21, 41, 107, 0.3);
 }
 
 .tt-login-google-btn:active:not(:disabled) {

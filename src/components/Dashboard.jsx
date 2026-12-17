@@ -4,7 +4,8 @@ import { useClasses } from "../hooks/useClasses";
 import { usePayments } from "../hooks/usePayments";
 import { useCollectPayment } from "../hooks/useCollectPayment";
 import LoadError from "./LoadError";
-import PageHero from "./PageHero";
+import StatTile from "./StatTile";
+import { BRAND } from "../brand";
 import {
   AVATAR_COLORS,
   formatRs,
@@ -21,15 +22,35 @@ import {
   unpaidInCurrentBundle,
 } from "../utils/helpers";
 
-function StatCard({ label, value, mono }) {
+function GreetingHero({ readyCount }) {
+  const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
   return (
-    <div className="tt-stat">
-      <div className="text-sm font-medium text-[var(--muted)] md:text-xs">{label}</div>
+    <div className="tt-page-hero relative mb-5 overflow-hidden md:mb-8">
       <div
-        className={`relative z-[1] mt-1 text-2xl font-bold tracking-tighter text-[var(--text)] ${mono ? "font-mono-nums" : "font-display"}`}
-      >
-        {value}
+        aria-hidden
+        className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-[radial-gradient(circle,rgba(245,179,1,0.35)_0%,transparent_70%)] blur-2xl"
+      />
+      <div className="relative z-[1] flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <p className="font-script text-[1.75rem] leading-none text-[var(--gold-soft)] sm:text-[2rem]">Vanakkam,</p>
+          <h1 className="tt-heading mt-1 uppercase">{BRAND.name}</h1>
+          <p className="tt-sub">
+            {today}
+            {readyCount == null ? null : readyCount > 0 ? ` · ${readyCount} ready to collect` : " · All payments up to date"}
+          </p>
+        </div>
+        <img
+          src={BRAND.avatar}
+          alt=""
+          width="80"
+          height="80"
+          className="tt-brand-avatar h-16 w-16 shrink-0 sm:h-20 sm:w-20"
+        />
       </div>
+      <div
+        aria-hidden
+        className="pointer-events-none absolute bottom-0 left-6 right-6 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[var(--gold)] to-transparent opacity-70"
+      />
     </div>
   );
 }
@@ -40,8 +61,7 @@ function CollectBanner({ student, unpaidTotal, bundlePayCount, bundleAmountRs, b
       ? `${bundlePayCount} units (oldest first) · ${unpaidTotal} unpaid total → ${bundleAmountRs}`
       : `${bundleSize} units ready in this block · ${bundleAmountRs}`;
   return (
-    <div className="relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-[rgba(26,122,92,0.32)] bg-gradient-to-br from-[rgba(238,247,241,0.98)] via-white/95 to-[rgba(237,239,253,0.55)] px-4 py-3.5 shadow-[0_20px_48px_-32px_rgba(13,74,53,0.42)] ring-2 ring-[rgba(26,122,92,0.08)] backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-      <div aria-hidden className="pointer-events-none absolute -right-4 -top-10 h-24 w-24 rounded-full bg-[radial-gradient(circle,rgba(26,122,92,0.15)_0%,transparent_70%)] blur-xl" />
+    <div className="tt-banner relative flex flex-col gap-3 overflow-hidden px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
       <p className="relative text-sm font-semibold leading-snug text-[var(--accent)]">
         {student.name} — {subtitle}
       </p>
@@ -59,9 +79,9 @@ function CollectBanner({ student, unpaidTotal, bundlePayCount, bundleAmountRs, b
 
 function DashboardSkeleton() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       {[1, 2, 3, 4].map((i) => (
-        <div key={i} className="skeleton-pulse h-[92px] rounded-2xl border border-[rgba(28,27,24,0.06)] bg-white/50 shadow-sm" />
+        <div key={i} className="skeleton-pulse h-[92px] rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white/50 shadow-sm" />
       ))}
     </div>
   );
@@ -82,13 +102,7 @@ export default function Dashboard() {
   const totalIncome = totalIncomeAll(payments);
   const readyCount = readyStudents.length;
 
-  const hero = (
-    <PageHero
-      eyebrow="Overview"
-      title="Dashboard"
-      subtitle="Totals for your tutoring practice — who owes you, bundles to collect, and quick entry to profiles."
-    />
-  );
+  const hero = <GreetingHero readyCount={loading ? null : readyCount} />;
 
   if (loadError) {
     return (
@@ -109,11 +123,16 @@ export default function Dashboard() {
           <DashboardSkeleton />
         </div>
       ) : (
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard label="Total Students" value={students.length} />
-          <StatCard label="Sessions logged" value={totalClassesLogged(classes)} mono />
-          <StatCard label="Total Income (Rs.)" value={totalIncome.toLocaleString()} mono />
-          <StatCard label="Ready to Collect" value={readyCount} mono />
+        <div className="mt-2 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <StatTile label="Students" value={students.length} tone="blue" icon="users" />
+          <StatTile label="Sessions logged" value={totalClassesLogged(classes)} tone="violet" icon="book" />
+          <StatTile label="Total income" prefix="Rs." value={totalIncome.toLocaleString()} tone="gold" icon="wallet" />
+          <StatTile
+            label="Ready to collect"
+            value={readyCount}
+            tone={readyCount > 0 ? "coral" : "teal"}
+            icon={readyCount > 0 ? "bell" : "check"}
+          />
         </div>
       )}
 
@@ -143,11 +162,11 @@ export default function Dashboard() {
       {loading ? (
         <div className="mt-4 space-y-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="skeleton-pulse h-[76px] rounded-2xl border border-[rgba(28,27,24,0.06)] bg-white/50 shadow-sm" />
+            <div key={i} className="skeleton-pulse h-[76px] rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white/50 shadow-sm" />
           ))}
         </div>
       ) : sorted.length === 0 ? (
-        <div className="tt-card-solid mt-4 border border-dashed border-[rgba(13,74,53,0.2)] bg-[rgba(255,255,255,0.7)] px-6 py-10 text-center">
+        <div className="tt-card-solid mt-4 border border-dashed border-[rgba(21,41,107,0.2)] bg-[rgba(255,255,255,0.7)] px-6 py-10 text-center">
           <p className="text-sm text-[var(--muted)]">
             No students yet. Add one from{" "}
             <Link to="/add-student" className="font-semibold text-[var(--accent)] underline underline-offset-2 hover:text-[var(--accent-bright)]">
@@ -172,7 +191,7 @@ export default function Dashboard() {
                 to={`/students/${s.id}`}
                 className={`tt-card tt-card-hover flex items-center gap-3 border p-4 ${
                   unpaid >= bs
-                    ? "border-[rgba(26,122,92,0.45)] shadow-[0_12px_40px_-16px_rgba(13,74,53,0.35)] ring-2 ring-[rgba(26,122,92,0.15)]"
+                    ? "border-[rgba(29,53,134,0.45)] shadow-[0_12px_40px_-16px_rgba(21,41,107,0.35)] ring-2 ring-[rgba(29,53,134,0.15)]"
                     : "border-white/65"
                 }`}
               >
@@ -191,7 +210,7 @@ export default function Dashboard() {
                       {SUBJECT_LABELS[s.subject] || s.subject}
                     </span>
                   </div>
-                  <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[rgba(28,27,24,0.08)] shadow-inner">
+                  <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[rgba(15,23,42,0.08)] shadow-inner">
                     <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: color.fg }} />
                   </div>
                   <div className="mt-1 font-mono-nums text-xs text-[var(--muted)] md:text-[11px]">

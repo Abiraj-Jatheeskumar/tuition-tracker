@@ -52,7 +52,7 @@ export default function StudentEditorModal({ open, onClose, student, saving, onS
         role="dialog"
         aria-modal="true"
         aria-labelledby="student-edit-title"
-        className="relative z-10 max-h-[min(90dvh,calc(100%-2rem))] w-full max-w-md overflow-y-auto rounded-2xl border border-[rgba(255,255,255,0.55)] bg-[rgba(253,251,246,0.98)] px-5 py-6 shadow-xl ring-2 ring-black/[0.04] backdrop-blur-xl sm:px-7"
+        className="relative z-10 max-h-[min(90dvh,calc(100%-2rem))] w-full max-w-md overflow-y-auto rounded-2xl border border-[rgba(255,255,255,0.55)] bg-[rgba(248,250,255,0.98)] px-5 py-6 shadow-xl ring-2 ring-black/[0.04] backdrop-blur-xl sm:px-7"
         onMouseDown={(e) => e.stopPropagation()}
       >
         <h2 id="student-edit-title" className="font-display text-lg font-bold text-[var(--text)]">
@@ -99,7 +99,7 @@ export default function StudentEditorModal({ open, onClose, student, saving, onS
               onChange={(e) => setPaymentBundleSize(e.target.value)}
               className="tt-input mt-2 font-mono-nums"
             />
-            <span className="mt-1 block text-[11px] leading-snug text-[var(--muted)]">
+            <span className="mt-1.5 block text-xs font-normal normal-case leading-snug tracking-normal text-[var(--muted)]">
               One &ldquo;Got payment&rdquo; clears up to this many billable units (oldest first). Example: 5 if they pay every five sessions worth.
             </span>
           </label>

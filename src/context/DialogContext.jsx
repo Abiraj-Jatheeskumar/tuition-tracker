@@ -93,7 +93,7 @@ export function DialogProvider({ children }) {
           aria-modal="true"
           aria-labelledby={dialog.title ? "tt-dlg-heading" : "tt-dlg-msg"}
           aria-describedby="tt-dlg-msg"
-          className="tt-modal relative z-10 max-h-[min(88dvh,100%)] w-full max-w-md animate-[ttModalIn_0.26s_cubic-bezier(0.22,1,0.36,1)] overflow-y-auto overscroll-contain rounded-2xl border border-[rgba(255,255,255,0.55)] bg-[rgba(253,251,246,0.97)] px-5 py-6 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.35)] ring-2 ring-black/[0.04] backdrop-blur-xl sm:px-6 sm:py-7"
+          className="tt-modal relative z-10 max-h-[min(88dvh,100%)] w-full max-w-md animate-[ttModalIn_0.26s_cubic-bezier(0.22,1,0.36,1)] overflow-y-auto overscroll-contain rounded-2xl border border-[rgba(255,255,255,0.55)] bg-[rgba(248,250,255,0.97)] px-5 py-6 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.35)] ring-2 ring-black/[0.04] backdrop-blur-xl sm:px-6 sm:py-7"
           onClick={(e) => e.stopPropagation()}
         >
           {dialog.title ? (
@@ -130,7 +130,7 @@ export function DialogProvider({ children }) {
               </button>
               <button
                 type="button"
-                className="tt-btn-accent min-h-[3rem] w-full px-5 text-[0.9375rem] shadow-emerald-950/25"
+                className="tt-btn-accent min-h-[3rem] w-full px-5 text-[0.9375rem] shadow-slate-950/25"
                 autoFocus
                 onClick={() => dismissConfirm(true)}
               >

@@ -9,6 +9,7 @@ import { useStudents } from "../hooks/useStudents";
 import { usePayments } from "../hooks/usePayments";
 import LoadError from "./LoadError";
 import PageHero from "./PageHero";
+import StatTile from "./StatTile";
 import {
   AVATAR_COLORS,
   formatRs,
@@ -78,7 +79,7 @@ function PaymentEditorPortal({ payment, uid, onClose, onSaved, showAlert }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="income-edit-title"
-        className="relative z-10 max-h-[min(90dvh,calc(100%-2rem))] w-full max-w-md overflow-y-auto rounded-2xl border border-[rgba(255,255,255,0.55)] bg-[rgba(253,251,246,0.98)] px-5 py-6 shadow-xl ring-2 ring-black/[0.04] backdrop-blur-xl sm:px-7"
+        className="relative z-10 max-h-[min(90dvh,calc(100%-2rem))] w-full max-w-md overflow-y-auto rounded-2xl border border-[rgba(255,255,255,0.55)] bg-[rgba(248,250,255,0.98)] px-5 py-6 shadow-xl ring-2 ring-black/[0.04] backdrop-blur-xl sm:px-7"
         onClick={(e) => e.stopPropagation()}
       >
         <h2 id="income-edit-title" className="font-display text-lg font-bold text-[var(--text)]">
@@ -101,7 +102,7 @@ function PaymentEditorPortal({ payment, uid, onClose, onSaved, showAlert }) {
               onChange={(e) => setClassCount(e.target.value)}
               className="tt-input mt-1 font-mono-nums"
             />
-            <span className="mt-1 block text-[11px] text-[var(--muted)]">Must match how many oldest unpaid units this receipt clears.</span>
+            <span className="mt-1.5 block text-xs font-normal normal-case leading-snug tracking-normal text-[var(--muted)]">Must match how many oldest unpaid units this receipt clears.</span>
           </label>
           <label className="block text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
             Rs. per unit
@@ -115,7 +116,7 @@ function PaymentEditorPortal({ payment, uid, onClose, onSaved, showAlert }) {
               className="tt-input mt-1 font-mono-nums"
             />
           </label>
-          <div className="rounded-xl border border-[rgba(26,122,92,0.2)] bg-[rgba(232,242,235,0.5)] px-3 py-2 text-sm text-[var(--accent)]">
+          <div className="rounded-xl border border-[rgba(29,53,134,0.2)] bg-[rgba(236,240,252,0.5)] px-3 py-2 text-sm text-[var(--accent)]">
             Total:&nbsp;<span className="font-mono-nums font-semibold">{computed !== null ? formatRs(computed.total) : "—"}</span>
           </div>
           <div className="flex flex-col gap-3 pt-2 sm:flex-row-reverse sm:justify-end">
@@ -179,7 +180,7 @@ export default function Income() {
     <PageHero
       eyebrow="Finance"
       title="Income"
-      subtitle="Every payment captured from your tutoring — filter by month, edit details, or remove to recalc unpaid."
+      subtitle="Every payment you have collected, by month."
       hint={
         <>
           Payments only change how billable units are counted (paid vs unpaid). They never delete session logs. Edit or delete here if you tapped &ldquo;Got payment&rdquo; by mistake.
@@ -202,27 +203,16 @@ export default function Income() {
       {hero}
 
       {loading ? (
-        <div className="mt-8 grid gap-4 sm:grid-cols-3">
+        <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="skeleton-pulse h-[96px] rounded-2xl border border-[rgba(28,27,24,0.06)] bg-white/50 shadow-sm" />
+            <div key={i} className="skeleton-pulse h-[96px] rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white/50 shadow-sm" />
           ))}
         </div>
       ) : (
-        <div className="mt-8 grid gap-4 sm:grid-cols-3">
-          <div className="tt-stat">
-            <div className="relative z-[1] text-sm font-medium text-[var(--muted)] md:text-xs">Total payments collected</div>
-            <div className="relative z-[1] mt-1 font-mono-nums text-3xl font-bold tracking-tighter text-[var(--text)]">{paymentCount}</div>
-          </div>
-          <div className="tt-stat">
-            <div className="relative z-[1] text-sm font-medium text-[var(--muted)] md:text-xs">Total units paid</div>
-            <div className="relative z-[1] mt-1 font-mono-nums text-3xl font-bold tracking-tighter text-[var(--text)]">{classesPaid}</div>
-          </div>
-          <div className="tt-stat">
-            <div className="relative z-[1] text-sm font-medium text-[var(--muted)] md:text-xs">Total income (Rs.)</div>
-            <div className="relative z-[1] mt-1 font-mono-nums text-3xl font-bold tracking-tighter text-[var(--text)]">
-              {totalCollected.toLocaleString()}
-            </div>
-          </div>
+        <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+          <StatTile label="Payments collected" value={paymentCount} tone="blue" icon="receipt" />
+          <StatTile label="Units paid" value={classesPaid} tone="violet" icon="check" />
+          <StatTile label="Total income" prefix="Rs." value={totalCollected.toLocaleString()} tone="gold" icon="wallet" className="col-span-2 sm:col-span-1" />
         </div>
       )}
 
@@ -249,7 +239,7 @@ export default function Income() {
       {loading ? (
         <div className="mt-4 space-y-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="skeleton-pulse h-[76px] rounded-2xl border border-[rgba(28,27,24,0.06)] bg-white/50 shadow-sm" />
+            <div key={i} className="skeleton-pulse h-[76px] rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white/50 shadow-sm" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
@@ -282,7 +272,7 @@ export default function Income() {
                       </div>
                     </div>
                   </div>
-                  <div className="flex flex-col gap-3 border-t border-[rgba(28,27,24,0.06)] pt-3 sm:flex-1 sm:max-w-xs sm:flex-none sm:items-end sm:border-0 sm:pt-0">
+                  <div className="flex flex-col gap-3 border-t border-[rgba(15,23,42,0.06)] pt-3 sm:flex-1 sm:max-w-xs sm:flex-none sm:items-end sm:border-0 sm:pt-0">
                     <div className="text-right font-mono-nums text-xl font-bold tracking-tighter text-[var(--accent)] sm:text-2xl">
                       {formatRs(p.totalAmount)}
                     </div>

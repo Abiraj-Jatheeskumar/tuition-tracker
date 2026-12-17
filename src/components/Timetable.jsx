@@ -88,7 +88,7 @@ export default function Timetable() {
     <PageHero
       eyebrow="Calendar"
       title="Timetable"
-      subtitle="Weekly slots belong to each student. Legacy rows from older data show as general — merge them into learners when you can."
+      subtitle="Your weekly class slots, day by day."
     />
   );
 
@@ -105,7 +105,7 @@ export default function Timetable() {
     <div className="tt-page">
       {hero}
 
-      <form onSubmit={handleAddSlot} className="tt-card mt-8 border px-5 py-5 shadow-lg shadow-emerald-900/5">
+      <form onSubmit={handleAddSlot} className="tt-card mt-8 border px-5 py-5 shadow-lg shadow-slate-900/5">
         <h2 className="font-display text-[0.9375rem] font-semibold text-[var(--text)]">Add a slot</h2>
         <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">
           Choose student first — day, duration, then tap the clock icon for time (native picker on phone).
@@ -148,7 +148,7 @@ export default function Timetable() {
       {loading ? (
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2].map((i) => (
-            <div key={i} className="skeleton-pulse min-h-[130px] rounded-2xl border border-[rgba(28,27,24,0.06)] bg-white/50 shadow-sm" />
+            <div key={i} className="skeleton-pulse min-h-[130px] rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white/50 shadow-sm" />
           ))}
         </div>
       ) : slots.length === 0 ? (
@@ -174,9 +174,9 @@ export default function Timetable() {
                 {s.studentId ? (
                   <Link
                     to={`/students/${s.studentId}`}
-                    className="rounded-full bg-[rgba(13,74,53,0.09)] px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--accent)] no-underline sm:text-[10px]"
+                    className="inline-flex min-h-9 items-center rounded-full bg-[rgba(21,41,107,0.09)] px-3 text-xs font-semibold text-[var(--accent)] no-underline transition hover:bg-[rgba(21,41,107,0.15)]"
                   >
-                    Student
+                    View student →
                   </Link>
                 ) : null}
               </div>

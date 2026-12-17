@@ -26,7 +26,7 @@ export function ToastProvider({ children }) {
       {children}
       {toast ? (
         <div
-          className="toast-animate fixed left-1/2 z-[110] max-w-[min(92vw,28rem)] -translate-x-1/2 rounded-2xl border border-[rgba(255,255,255,0.12)] bg-gradient-to-r from-[#1e3a2f] via-[#1a2e28] to-[#251d3d] px-5 py-3.5 text-center text-sm font-medium leading-snug text-[#faf9f5] shadow-[0_20px_48px_-12px_rgba(0,0,0,0.45)] ring-1 ring-white/10 backdrop-blur-sm [bottom:calc(5rem+env(safe-area-inset-bottom,0px))] md:bottom-10"
+          className="toast-animate fixed left-1/2 z-[110] max-w-[min(92vw,28rem)] -translate-x-1/2 rounded-2xl border border-[rgba(255,255,255,0.12)] bg-gradient-to-r from-[#13245e] via-[#0c1840] to-[#081131] px-5 py-3.5 text-center text-sm font-medium leading-snug text-[#faf9f5] shadow-[0_20px_48px_-12px_rgba(0,0,0,0.45)] ring-1 ring-white/10 backdrop-blur-sm [bottom:calc(5rem+env(safe-area-inset-bottom,0px))] md:bottom-10"
           role="status"
         >
           <span className="block leading-snug">{toast}</span>
