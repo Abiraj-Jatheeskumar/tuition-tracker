@@ -9,12 +9,13 @@ import {
   slotDisplayTime,
   subjectBadgeClasses,
 } from "../utils/helpers";
+import LoadError from "./LoadError";
 import { createPendingSlotLine, SlotRowInputs, slotFirestorePayload } from "./SlotRowInputs";
 
 export default function StudentWeeklySchedule({ student }) {
   const { user } = useAuth();
   const { showConfirm, showAlert } = useDialog();
-  const { slots, loading } = useStudentSlots(student.id);
+  const { slots, loading, error } = useStudentSlots(student.id);
   const [draft, setDraft] = useState(() => createPendingSlotLine());
   const [saving, setSaving] = useState(false);
 
@@ -59,7 +60,15 @@ export default function StudentWeeklySchedule({ student }) {
       cancelLabel: "Keep",
     });
     if (!ok) return;
-    await deleteDoc(doc(db, "users", user.uid, "students", student.id, "slots", s.id));
+    try {
+      await deleteDoc(doc(db, "users", user.uid, "students", student.id, "slots", s.id));
+    } catch (err) {
+      console.error(err);
+      await showAlert({
+        title: "Couldn't remove slot",
+        message: err?.message || "Try again.",
+      });
+    }
   }
 
   return (
@@ -73,7 +82,9 @@ export default function StudentWeeklySchedule({ student }) {
         </div>
       </div>
 
-      {loading ? (
+      {error ? (
+        <LoadError error={error} className="mt-4" />
+      ) : loading ? (
         <div className="mt-4 skeleton-pulse h-24 rounded-2xl border border-[rgba(28,27,24,0.06)] bg-white/50 shadow-sm" />
       ) : slots.length === 0 ? (
         <p className="mt-4 text-sm text-[var(--muted)]">No fixed slots yet. Add below.</p>

@@ -1,7 +1,10 @@
 import { useCallback, useState } from "react";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { db } from "../firebase";
-import { removeStudentCascade, updateStudentProfile } from "../firebase/studentLifecycle";
+import {
+  createStudentWithSlots,
+  removeStudentCascade,
+  updateStudentProfile,
+} from "../firebase/studentLifecycle";
 import { useAuth } from "../context/AuthContext";
 import { useStudents } from "../hooks/useStudents";
 import { useToast } from "../context/ToastContext";
@@ -13,13 +16,14 @@ import {
   SUBJECT_LABELS,
   SUBJECT_OPTIONS,
 } from "../utils/helpers";
+import LoadError from "./LoadError";
 import PageHero from "./PageHero";
 import StudentEditorModal from "./StudentEditorModal";
 import { createPendingSlotLine, SlotRowInputs, slotFirestorePayload } from "./SlotRowInputs";
 
 export default function AddStudent() {
   const { user } = useAuth();
-  const { students, loading } = useStudents();
+  const { students, loading, error: loadError } = useStudents();
   const { showToast } = useToast();
   const { showAlert, showConfirm } = useDialog();
   const [name, setName] = useState("");
@@ -48,29 +52,31 @@ export default function AddStudent() {
       return;
     }
     const bundle = normalizePaymentBundleSize(paymentBundleSize);
+    const trimmedName = name.trim();
+    const slotPayloads = scheduleLines
+      .filter((line) => line.time24?.trim())
+      .map((line) => slotFirestorePayload(line));
+    const skippedSlots = scheduleLines.length - slotPayloads.length;
     setSaving(true);
     try {
-      const pref = await addDoc(collection(db, "users", user.uid, "students"), {
-        name: name.trim(),
-        subject,
-        pricePerClass: n,
-        phone: phone.trim() || "",
-        paymentBundleSize: bundle,
-        createdAt: serverTimestamp(),
-      });
-      const sid = pref.id;
-      const trimmedName = name.trim();
-      for (const line of scheduleLines) {
-        if (!line.time24?.trim()) continue;
-        await addDoc(collection(db, "users", user.uid, "students", sid, "slots"), {
-          ...slotFirestorePayload(line, {
-            subject,
-            studentId: sid,
-            studentName: trimmedName,
-            createdAt: serverTimestamp(),
-          }),
-        });
-      }
+      // One atomic write: a failure leaves no half-created student behind to duplicate on retry.
+      await createStudentWithSlots(
+        db,
+        user.uid,
+        {
+          name: trimmedName,
+          subject,
+          pricePerClass: n,
+          phone: phone.trim() || "",
+          paymentBundleSize: bundle,
+        },
+        slotPayloads,
+      );
+      showToast(
+        skippedSlots > 0
+          ? `${trimmedName} added. ${skippedSlots} timetable row${skippedSlots === 1 ? "" : "s"} without a time ${skippedSlots === 1 ? "was" : "were"} skipped.`
+          : `${trimmedName} added.`,
+      );
       setName("");
       setPrice("");
       setPhone("");
@@ -139,6 +145,7 @@ export default function AddStudent() {
     if (!confirmed) return;
     try {
       await removeStudentCascade(db, user.uid, student.id);
+      showToast(`${student.name} removed.`);
     } catch (err) {
       console.error(err);
       await showAlert({
@@ -251,7 +258,9 @@ export default function AddStudent() {
       />
 
       <h2 className="tt-section-title mt-10">Existing students</h2>
-      {loading ? (
+      {loadError ? (
+        <LoadError error={loadError} className="mt-4" />
+      ) : loading ? (
         <div className="mt-4 space-y-3">
           {[1, 2].map((i) => (
             <div key={i} className="skeleton-pulse h-16 rounded-2xl border border-[rgba(28,27,24,0.06)] bg-white/50 shadow-sm" />

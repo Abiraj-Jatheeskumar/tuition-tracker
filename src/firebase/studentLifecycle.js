@@ -1,34 +1,73 @@
 import {
   collection,
-  deleteDoc,
   doc,
   getDocs,
   query,
   serverTimestamp,
-  updateDoc,
   where,
+  writeBatch,
 } from "firebase/firestore";
 import { normalizePaymentBundleSize } from "../utils/helpers";
 
-export async function deleteSlotDocsUnderStudent(db, uid, studentId) {
-  const sref = collection(db, "users", uid, "students", studentId, "slots");
-  const snap = await getDocs(sref);
-  await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
+/** Firestore allows 500 writes per batch; stay under it. */
+const MAX_BATCH_WRITES = 450;
+
+/**
+ * Commits `ops` (each `(batch) => void`) in as few batches as possible.
+ * Up to MAX_BATCH_WRITES writes this is all-or-nothing. Beyond that it runs in order,
+ * so callers put the write that "completes" the change last: if an earlier batch fails,
+ * that last write never happens and retrying the whole call is safe.
+ */
+async function commitInBatches(db, ops) {
+  for (let i = 0; i < ops.length; i += MAX_BATCH_WRITES) {
+    const batch = writeBatch(db);
+    ops.slice(i, i + MAX_BATCH_WRITES).forEach((op) => op(batch));
+    await batch.commit();
+  }
 }
 
+async function studentRelatedDocs(db, uid, studentId) {
+  const [classes, payments, slots] = await Promise.all([
+    getDocs(query(collection(db, "users", uid, "classes"), where("studentId", "==", studentId))),
+    getDocs(query(collection(db, "users", uid, "payments"), where("studentId", "==", studentId))),
+    getDocs(collection(db, "users", uid, "students", studentId, "slots")),
+  ]);
+  return [...classes.docs, ...payments.docs, ...slots.docs];
+}
+
+/**
+ * Creates a student and their initial weekly slots in one atomic batch.
+ * @returns {Promise<string>} the new student id
+ */
+export async function createStudentWithSlots(db, uid, studentData, slotPayloads) {
+  const studentRef = doc(collection(db, "users", uid, "students"));
+  const batch = writeBatch(db);
+  batch.set(studentRef, { ...studentData, createdAt: serverTimestamp() });
+  slotPayloads.forEach((payload) => {
+    batch.set(doc(collection(studentRef, "slots")), {
+      ...payload,
+      studentId: studentRef.id,
+      studentName: studentData.name,
+      subject: studentData.subject,
+      createdAt: serverTimestamp(),
+    });
+  });
+  await batch.commit();
+  return studentRef.id;
+}
+
+/** Deletes a student with all their classes, payments and slots. The profile goes last. */
 export async function removeStudentCascade(db, uid, studentId) {
-  const cref = collection(db, "users", uid, "classes");
-  const cs = await getDocs(query(cref, where("studentId", "==", studentId)));
-  await Promise.all(cs.docs.map((d) => deleteDoc(d.ref)));
-  const pref = collection(db, "users", uid, "payments");
-  const ps = await getDocs(query(pref, where("studentId", "==", studentId)));
-  await Promise.all(ps.docs.map((d) => deleteDoc(d.ref)));
-  await deleteSlotDocsUnderStudent(db, uid, studentId);
-  await deleteDoc(doc(db, "users", uid, "students", studentId));
+  const related = await studentRelatedDocs(db, uid, studentId);
+  const ops = related.map((d) => (batch) => batch.delete(d.ref));
+  ops.push((batch) => batch.delete(doc(db, "users", uid, "students", studentId)));
+  await commitInBatches(db, ops);
 }
 
 /**
  * Updates student core fields and keeps denormalized copies in classes / payments / slots in sync.
+ * The profile update is written last, so a failed sync leaves the old name/subject on the profile
+ * and saving again re-runs the whole sync.
  */
 export async function updateStudentProfile(db, uid, studentId, next, prev) {
   const nameTrim = String(next.name || "").trim();
@@ -41,34 +80,15 @@ export async function updateStudentProfile(db, uid, studentId, next, prev) {
     updatedAt: serverTimestamp(),
   };
 
-  await updateDoc(doc(db, "users", uid, "students", studentId), payload);
+  const copyPatch = {};
+  if ((prev.name || "").trim() !== nameTrim) copyPatch.studentName = nameTrim;
+  if (prev.subject !== next.subject) copyPatch.subject = next.subject;
 
-  const nameChanged = (prev.name || "").trim() !== nameTrim;
-  const subChanged = prev.subject !== next.subject;
-
-  if (nameChanged) {
-    const cs = await getDocs(
-      query(collection(db, "users", uid, "classes"), where("studentId", "==", studentId)),
-    );
-    await Promise.all(cs.docs.map((d) => updateDoc(d.ref, { studentName: nameTrim })));
-    const ps = await getDocs(
-      query(collection(db, "users", uid, "payments"), where("studentId", "==", studentId)),
-    );
-    await Promise.all(ps.docs.map((d) => updateDoc(d.ref, { studentName: nameTrim })));
-    const slots = await getDocs(collection(db, "users", uid, "students", studentId, "slots"));
-    await Promise.all(slots.docs.map((d) => updateDoc(d.ref, { studentName: nameTrim })));
+  const ops = [];
+  if (Object.keys(copyPatch).length > 0) {
+    const related = await studentRelatedDocs(db, uid, studentId);
+    related.forEach((d) => ops.push((batch) => batch.update(d.ref, copyPatch)));
   }
-
-  if (subChanged) {
-    const cs = await getDocs(
-      query(collection(db, "users", uid, "classes"), where("studentId", "==", studentId)),
-    );
-    await Promise.all(cs.docs.map((d) => updateDoc(d.ref, { subject: next.subject })));
-    const ps = await getDocs(
-      query(collection(db, "users", uid, "payments"), where("studentId", "==", studentId)),
-    );
-    await Promise.all(ps.docs.map((d) => updateDoc(d.ref, { subject: next.subject })));
-    const slots = await getDocs(collection(db, "users", uid, "students", studentId, "slots"));
-    await Promise.all(slots.docs.map((d) => updateDoc(d.ref, { subject: next.subject })));
-  }
+  ops.push((batch) => batch.update(doc(db, "users", uid, "students", studentId), payload));
+  await commitInBatches(db, ops);
 }

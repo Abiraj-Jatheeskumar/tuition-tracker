@@ -11,14 +11,16 @@ import {
   slotDisplayTime,
   subjectBadgeClasses,
 } from "../utils/helpers";
+import LoadError from "./LoadError";
 import PageHero from "./PageHero";
 import { createPendingSlotLine, SlotRowInputs, slotFirestorePayload } from "./SlotRowInputs";
 
 export default function Timetable() {
   const { user } = useAuth();
   const { showConfirm, showAlert } = useDialog();
-  const { slots, loading } = useSlots();
-  const { students, loading: loadingStudents } = useStudents();
+  const { slots, loading, error: slotsError } = useSlots();
+  const { students, loading: loadingStudents, error: studentsError } = useStudents();
+  const loadError = slotsError || studentsError;
   const [studentId, setStudentId] = useState("");
   const [draft, setDraft] = useState(() => createPendingSlotLine());
   const [saving, setSaving] = useState(false);
@@ -59,7 +61,7 @@ export default function Timetable() {
   }
 
   async function handleDelete(slot) {
-    if (!user || !studentId) return;
+    if (!user) return;
     const confirmed = await showConfirm({
       title: "Remove this slot?",
       message: `${slot.studentName || "Lesson"} · ${slot.day} ${slotDisplayTime(slot)}.`,
@@ -75,16 +77,33 @@ export default function Timetable() {
       }
     } catch (err) {
       console.error(err);
+      await showAlert({
+        title: "Couldn't remove slot",
+        message: err?.message || "Try again.",
+      });
     }
+  }
+
+  const hero = (
+    <PageHero
+      eyebrow="Calendar"
+      title="Timetable"
+      subtitle="Weekly slots belong to each student. Legacy rows from older data show as general — merge them into learners when you can."
+    />
+  );
+
+  if (loadError) {
+    return (
+      <div className="tt-page">
+        {hero}
+        <LoadError error={loadError} />
+      </div>
+    );
   }
 
   return (
     <div className="tt-page">
-      <PageHero
-        eyebrow="Calendar"
-        title="Timetable"
-        subtitle="Weekly slots belong to each student. Legacy rows from older data show as general — merge them into learners when you can."
-      />
+      {hero}
 
       <form onSubmit={handleAddSlot} className="tt-card mt-8 border px-5 py-5 shadow-lg shadow-emerald-900/5">
         <h2 className="font-display text-[0.9375rem] font-semibold text-[var(--text)]">Add a slot</h2>

@@ -123,12 +123,16 @@ export function unpaidClasses(studentId, classes, payments) {
   return Math.max(0, logged - totalPaid);
 }
 
-/** Position 1…bundleSize within the current payment block (e.g. 13 unpaid, size 10 → 3). */
+/**
+ * Fill of the oldest unpaid block, 0…bundleSize (e.g. 7 unpaid, size 10 → 7; 13 unpaid → 10).
+ * Matches what the next "Got payment" covers, so a student who is ready to collect
+ * always shows a full bar.
+ */
 export function unpaidInCurrentBundle(totalUnpaid, bundleSize) {
   const b = normalizePaymentBundleSize(bundleSize);
-  if (totalUnpaid <= 0) return 0;
-  const r = totalUnpaid % b;
-  return r === 0 ? b : r;
+  const u = Number(totalUnpaid);
+  if (!Number.isFinite(u) || u <= 0) return 0;
+  return Math.min(u, b);
 }
 
 /** Units covered by the next "Got payment" (oldest unpaid first, capped by bundle size). */
@@ -167,11 +171,18 @@ export function initials(name) {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
+const SUBJECT_BADGE_CLASSES = {
+  chem: "bg-[#EDE9FE] text-[#4C1D95] border-[#DDD6FE]",
+  iol: "bg-[#E0F2FE] text-[#075985] border-[#BAE6FD]",
+  iotm: "bg-[#FCE7F3] text-[#9D174D] border-[#FBCFE8]",
+  ial: "bg-[#CCFBF1] text-[#115E59] border-[#99F6E4]",
+  iatm: "bg-[#FFEDD5] text-[#9A3412] border-[#FED7AA]",
+};
+
+const FALLBACK_BADGE_CLASSES = "bg-[#F1F5F9] text-[#334155] border-[#E2E8F0]";
+
 export function subjectBadgeClasses(subject) {
-  if (subject === "chem") {
-    return "bg-[#EDE9FE] text-[#4C1D95] border-[#DDD6FE]";
-  }
-  return "bg-[#E0F2FE] text-[#075985] border-[#BAE6FD]";
+  return SUBJECT_BADGE_CLASSES[subject] || FALLBACK_BADGE_CLASSES;
 }
 
 export function formatRs(n) {

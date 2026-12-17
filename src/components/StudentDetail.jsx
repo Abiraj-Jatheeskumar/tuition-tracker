@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   addDoc,
@@ -15,7 +15,8 @@ import { useDialog } from "../context/DialogContext";
 import { useStudents } from "../hooks/useStudents";
 import { useClasses } from "../hooks/useClasses";
 import { usePayments } from "../hooks/usePayments";
-import PaymentUndoBar from "./PaymentUndoBar";
+import { useCollectPayment } from "../hooks/useCollectPayment";
+import LoadError from "./LoadError";
 import StudentWeeklySchedule from "./StudentWeeklySchedule";
 import StudentEditorModal from "./StudentEditorModal";
 import {
@@ -45,15 +46,15 @@ export default function StudentDetail() {
   const { user } = useAuth();
   const { showToast } = useToast();
   const { showAlert, showConfirm } = useDialog();
-  const { students, loading: ls } = useStudents();
-  const { classes, loading: lc } = useClasses();
-  const { payments, loading: lp } = usePayments();
+  const { students, loading: ls, error: es } = useStudents();
+  const { classes, loading: lc, error: ec } = useClasses();
+  const { payments, loading: lp, error: ep } = usePayments();
+  const loadError = es || ec || ep;
+  const { collect, collectingId, undoBar } = useCollectPayment(classes, payments);
   const [date, setDate] = useState(todayYYYYMMDD());
   const [note, setNote] = useState("");
   const [billingUnits, setBillingUnits] = useState("1");
   const [saving, setSaving] = useState(false);
-  const [undoPayment, setUndoPayment] = useState(null);
-  const dismissUndo = useCallback(() => setUndoPayment(null), []);
   const [editOpen, setEditOpen] = useState(false);
   const [savingEdit, setSavingEdit] = useState(false);
 
@@ -79,6 +80,9 @@ export default function StudentDetail() {
     chrono.forEach((c, i) => m.set(c.id, i + 1));
     return m;
   }, [chrono]);
+
+  // History lists newest class date first, so backdated entries land in their proper place.
+  const historyNewestFirst = useMemo(() => [...chrono].reverse(), [chrono]);
 
   const rowPaymentStatus = useMemo(
     () => (student ? classPaymentStatusById(student.id, classes, payments) : new Map()),
@@ -226,38 +230,21 @@ export default function StudentDetail() {
     }
   }
 
-  async function handleCollect() {
-    if (!student || !user) return;
-    const u = unpaidClasses(student.id, classes, payments);
-    if (u <= 0) return;
-    const bs = studentPaymentBundleSize(student);
-    const payCount = nextPaymentClassCount(student.id, classes, payments, bs);
-    const totalAmount = payCount * student.pricePerClass;
-    const extra =
-      u > payCount
-        ? ` (${u} unpaid units total — this payment clears the oldest ${payCount} units only.)`
-        : "";
-    const confirmed = await showConfirm({
-      title: "Record payment?",
-      message: `${formatRs(totalAmount)} for ${payCount} billing unit${payCount === 1 ? "" : "s"} at your current rate.${extra} The rest stay unpaid toward the next block (up to ${bs} units per collection).`,
-      confirmLabel: "Record payment",
-      cancelLabel: "Not yet",
-    });
-    if (!confirmed) return;
-    const pref = await addDoc(collection(db, "users", user.uid, "payments"), {
-      studentId: student.id,
-      studentName: student.name,
-      subject: student.subject,
-      classCount: payCount,
-      pricePerClass: student.pricePerClass,
-      totalAmount,
-      date: todayYYYYMMDD(),
-      collectedAt: serverTimestamp(),
-    });
-    setUndoPayment({
-      id: pref.id,
-      line: `${formatRs(totalAmount)} · ${student.name}`,
-    });
+  const collecting = collectingId !== null;
+
+  if (loadError) {
+    return (
+      <div className="tt-page">
+        <button
+          type="button"
+          onClick={() => navigate("/students")}
+          className="rounded-lg px-1 text-sm font-semibold text-[var(--muted)] transition hover:bg-[rgba(13,74,53,0.06)] hover:text-[var(--text)]"
+        >
+          ← Students
+        </button>
+        <LoadError error={loadError} />
+      </div>
+    );
   }
 
   if (!loading && !student) {
@@ -355,7 +342,12 @@ export default function StudentDetail() {
                   </p>
                 )}
               </div>
-              <button type="button" onClick={handleCollect} className="tt-btn-accent shrink-0 px-6">
+              <button
+                type="button"
+                onClick={() => collect(student)}
+                disabled={collecting}
+                className="tt-btn-accent shrink-0 px-6"
+              >
                 Got Payment
               </button>
             </div>
@@ -400,6 +392,22 @@ export default function StudentDetail() {
                     className={`h-3 min-w-0 flex-1 rounded-full shadow-inner transition ${i < filledSegments ? "bg-gradient-to-br from-[var(--accent-bright)] to-[var(--accent)]" : "bg-[rgba(28,27,24,0.07)]"}`}
                   />
                 ))}
+              </div>
+            ) : null}
+            {unpaid > 0 && unpaid < bundleSize ? (
+              <div className="mt-5 flex flex-col gap-3 border-t border-[rgba(28,27,24,0.07)] pt-4 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs leading-snug text-[var(--muted)]">
+                  Settling before the block is full? Record the {unpaid} unpaid unit{unpaid === 1 ? "" : "s"} now for{" "}
+                  <span className="font-mono-nums font-semibold text-[var(--text)]">{collectAmountRs}</span>.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => collect(student)}
+                  disabled={collecting}
+                  className="tt-btn-ghost min-h-11 shrink-0 px-5 text-[0.8125rem] text-[var(--accent)] hover:border-[rgba(13,74,53,0.28)] hover:bg-[rgba(13,74,53,0.06)]"
+                >
+                  Record payment now
+                </button>
               </div>
             ) : null}
           </div>
@@ -462,7 +470,7 @@ export default function StudentDetail() {
             <p className="mt-3 text-sm text-[var(--muted)]">No classes logged yet.</p>
           ) : (
             <ul className="mt-4 flex flex-col gap-3">
-              {studentClasses.map((c) => {
+              {historyNewestFirst.map((c) => {
                 const num = classNumberById.get(c.id) || 0;
                 const u = classBillableUnits(c);
                 const st = rowPaymentStatus.get(c.id);
@@ -515,18 +523,7 @@ export default function StudentDetail() {
         </>
       )}
     </div>
-    {undoPayment ? (
-      <PaymentUndoBar
-        uid={user.uid}
-        paymentId={undoPayment.id}
-        summaryLine={`Recorded: ${undoPayment.line}. Mistake? Undo within 30s or fix in Income.`}
-        onUndoComplete={() => {
-          dismissUndo();
-          showToast("Payment removed — unpaid counts updated.");
-        }}
-        onExpire={dismissUndo}
-      />
-    ) : null}
+    {undoBar}
     </>
   );
 }

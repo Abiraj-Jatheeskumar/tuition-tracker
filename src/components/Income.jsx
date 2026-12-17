@@ -7,6 +7,7 @@ import { useDialog } from "../context/DialogContext";
 import { useToast } from "../context/ToastContext";
 import { useStudents } from "../hooks/useStudents";
 import { usePayments } from "../hooks/usePayments";
+import LoadError from "./LoadError";
 import PageHero from "./PageHero";
 import {
   AVATAR_COLORS,
@@ -136,8 +137,9 @@ export default function Income() {
   const { user } = useAuth();
   const { showConfirm, showAlert } = useDialog();
   const { showToast } = useToast();
-  const { students, loading: ls } = useStudents();
-  const { payments, loading: lp } = usePayments();
+  const { students, loading: ls, error: es } = useStudents();
+  const { payments, loading: lp, error: ep } = usePayments();
+  const loadError = es || ep;
   const loading = ls || lp;
   const months = useMemo(() => uniquePaymentMonths(payments), [payments]);
   const [month, setMonth] = useState("all");
@@ -173,18 +175,31 @@ export default function Income() {
     }
   }
 
+  const hero = (
+    <PageHero
+      eyebrow="Finance"
+      title="Income"
+      subtitle="Every payment captured from your tutoring — filter by month, edit details, or remove to recalc unpaid."
+      hint={
+        <>
+          Payments only change how billable units are counted (paid vs unpaid). They never delete session logs. Edit or delete here if you tapped &ldquo;Got payment&rdquo; by mistake.
+        </>
+      }
+    />
+  );
+
+  if (loadError) {
+    return (
+      <div className="tt-page">
+        {hero}
+        <LoadError error={loadError} />
+      </div>
+    );
+  }
+
   return (
     <div className="tt-page">
-      <PageHero
-        eyebrow="Finance"
-        title="Income"
-        subtitle="Every payment captured from your tutoring — filter by month, edit details, or remove to recalc unpaid."
-        hint={
-          <>
-            Payments only change how billable units are counted (paid vs unpaid). They never delete session logs. Edit or delete here if you tapped &ldquo;Got payment&rdquo; by mistake.
-          </>
-        }
-      />
+      {hero}
 
       {loading ? (
         <div className="mt-8 grid gap-4 sm:grid-cols-3">

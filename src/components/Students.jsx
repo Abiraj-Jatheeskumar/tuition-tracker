@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
+import LoadError from "./LoadError";
 import PageHero from "./PageHero";
 import { useStudents } from "../hooks/useStudents";
 import { useClasses } from "../hooks/useClasses";
@@ -82,10 +83,11 @@ function StatCell({ label, value, muted }) {
 }
 
 export default function Students() {
-  const { students, loading: ls } = useStudents();
-  const { classes, loading: lc } = useClasses();
-  const { payments, loading: lp } = usePayments();
-  const { slots: slotRows, loading: lslots } = useSlots();
+  const { students, loading: ls, error: es } = useStudents();
+  const { classes, loading: lc, error: ec } = useClasses();
+  const { payments, loading: lp, error: ep } = usePayments();
+  const { slots: slotRows, loading: lslots, error: eslots } = useSlots();
+  const loadError = es || ec || ep || eslots;
   const loading = ls || lc || lp || lslots;
 
   const slotsByStudent = useMemo(() => {
@@ -103,13 +105,26 @@ export default function Students() {
   const sorted = sortStudentsByUnpaid(students, classes, payments);
   const ready = sorted.filter((s) => unpaidClasses(s.id, classes, payments) >= studentPaymentBundleSize(s));
 
+  const hero = (
+    <PageHero
+      eyebrow="People"
+      title="Students"
+      subtitle="Progress, timetable chips, estimated dues — open a learner for full logs and edits."
+    />
+  );
+
+  if (loadError) {
+    return (
+      <div className="tt-page">
+        {hero}
+        <LoadError error={loadError} />
+      </div>
+    );
+  }
+
   return (
     <div className="tt-page">
-      <PageHero
-        eyebrow="People"
-        title="Students"
-        subtitle="Progress, timetable chips, estimated dues — open a learner for full logs and edits."
-      />
+      {hero}
 
       {!loading && ready.length > 0 ? (
         <div className="mt-8 flex flex-col gap-4">
