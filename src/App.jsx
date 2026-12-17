@@ -1,15 +1,26 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { signOut } from "firebase/auth";
 import { auth } from "./firebase";
 import { useAuth } from "./context/AuthContext";
 import Login from "./components/Login";
 import Sidebar from "./components/Sidebar";
-import Dashboard from "./components/Dashboard";
-import Students from "./components/Students";
-import StudentDetail from "./components/StudentDetail";
-import Timetable from "./components/Timetable";
-import Income from "./components/Income";
-import AddStudent from "./components/AddStudent";
+
+// Signed-in pages load on demand so the sign-in screen doesn't wait for them.
+const Dashboard = lazy(() => import("./components/Dashboard"));
+const Students = lazy(() => import("./components/Students"));
+const StudentDetail = lazy(() => import("./components/StudentDetail"));
+const Timetable = lazy(() => import("./components/Timetable"));
+const Income = lazy(() => import("./components/Income"));
+const AddStudent = lazy(() => import("./components/AddStudent"));
+
+function PageFallback() {
+  return (
+    <div className="flex min-h-[40vh] items-center justify-center" role="status" aria-label="Loading page">
+      <div className="tt-splash-ring" aria-hidden />
+    </div>
+  );
+}
 
 function Splash() {
   return (
@@ -147,7 +158,9 @@ function AppShell({ user }) {
           </button>
         </header>
         <main className="isolate min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch]">
-          <Outlet />
+          <Suspense fallback={<PageFallback />}>
+            <Outlet />
+          </Suspense>
         </main>
         <MobileTabs />
       </div>

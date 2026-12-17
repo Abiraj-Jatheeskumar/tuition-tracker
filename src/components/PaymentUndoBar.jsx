@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { deleteDoc, doc } from "firebase/firestore";
 import { db } from "../firebase";
+import { useDialog } from "../context/DialogContext";
 
 const DISMISS_MS = 30000;
 
@@ -11,21 +12,30 @@ export default function PaymentUndoBar({
   onUndoComplete,
   onExpire,
 }) {
+  const { showAlert } = useDialog();
+  const [undoing, setUndoing] = useState(false);
   const expireRef = useRef(onExpire);
   expireRef.current = onExpire;
 
   useEffect(() => {
+    if (undoing) return undefined;
     const t = window.setTimeout(() => expireRef.current(), DISMISS_MS);
     return () => window.clearTimeout(t);
-  }, [paymentId]);
+  }, [paymentId, undoing]);
 
   async function handleUndo() {
+    if (undoing) return;
+    setUndoing(true);
     try {
       await deleteDoc(doc(db, "users", uid, "payments", paymentId));
       onUndoComplete?.();
     } catch (e) {
       console.error(e);
       onExpire();
+      await showAlert({
+        title: "Couldn't undo the payment",
+        message: `${e?.message || "The payment is still recorded."} You can delete it from Income instead.`,
+      });
     }
   }
 
@@ -41,6 +51,7 @@ export default function PaymentUndoBar({
             type="button"
             className="tt-btn-ghost min-h-11 px-5 text-[0.8125rem]"
             onClick={onExpire}
+            disabled={undoing}
           >
             Dismiss
           </button>
@@ -48,8 +59,9 @@ export default function PaymentUndoBar({
             type="button"
             className="tt-btn-accent min-h-11 whitespace-nowrap px-5 py-2 text-[0.9375rem]"
             onClick={handleUndo}
+            disabled={undoing}
           >
-            Undo payment
+            {undoing ? "Undoing…" : "Undo payment"}
           </button>
         </div>
       </div>

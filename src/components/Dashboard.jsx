@@ -1,14 +1,9 @@
-import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
-import { db } from "../firebase";
-import { useAuth } from "../context/AuthContext";
-import { useToast } from "../context/ToastContext";
-import { useDialog } from "../context/DialogContext";
 import { useStudents } from "../hooks/useStudents";
 import { useClasses } from "../hooks/useClasses";
 import { usePayments } from "../hooks/usePayments";
-import PaymentUndoBar from "./PaymentUndoBar";
+import { useCollectPayment } from "../hooks/useCollectPayment";
+import LoadError from "./LoadError";
 import PageHero from "./PageHero";
 import {
   AVATAR_COLORS,
@@ -20,7 +15,6 @@ import {
   studentPaymentBundleSize,
   subjectBadgeClasses,
   SUBJECT_LABELS,
-  todayYYYYMMDD,
   totalClassesLogged,
   totalIncomeAll,
   unpaidClasses,
@@ -40,7 +34,7 @@ function StatCard({ label, value, mono }) {
   );
 }
 
-function CollectBanner({ student, unpaidTotal, bundlePayCount, bundleAmountRs, bundleSize, onCollect }) {
+function CollectBanner({ student, unpaidTotal, bundlePayCount, bundleAmountRs, bundleSize, busy, onCollect }) {
   const subtitle =
     unpaidTotal > bundlePayCount
       ? `${bundlePayCount} units (oldest first) · ${unpaidTotal} unpaid total → ${bundleAmountRs}`
@@ -54,6 +48,7 @@ function CollectBanner({ student, unpaidTotal, bundlePayCount, bundleAmountRs, b
       <button
         type="button"
         onClick={() => onCollect(student)}
+        disabled={busy}
         className="tt-btn-accent shrink-0 px-5"
       >
         Got Payment
@@ -73,13 +68,12 @@ function DashboardSkeleton() {
 }
 
 export default function Dashboard() {
-  const { user } = useAuth();
-  const { showToast } = useToast();
-  const { showConfirm } = useDialog();
-  const { students, loading: ls } = useStudents();
-  const { classes, loading: lc } = useClasses();
-  const { payments, loading: lp } = usePayments();
+  const { students, loading: ls, error: es } = useStudents();
+  const { classes, loading: lc, error: ec } = useClasses();
+  const { payments, loading: lp, error: ep } = usePayments();
+  const loadError = es || ec || ep;
   const loading = ls || lc || lp;
+  const { collect, collectingId, undoBar } = useCollectPayment(classes, payments);
 
   const sorted = sortStudentsByUnpaid(students, classes, payments);
   const readyStudents = sorted.filter(
@@ -88,51 +82,27 @@ export default function Dashboard() {
   const totalIncome = totalIncomeAll(payments);
   const readyCount = readyStudents.length;
 
-  const [undoPayment, setUndoPayment] = useState(null);
-  const dismissUndo = useCallback(() => setUndoPayment(null), []);
+  const hero = (
+    <PageHero
+      eyebrow="Overview"
+      title="Dashboard"
+      subtitle="Totals for your tutoring practice — who owes you, bundles to collect, and quick entry to profiles."
+    />
+  );
 
-  async function collect(student) {
-    const uid = user.uid;
-    const unpaid = unpaidClasses(student.id, classes, payments);
-    if (unpaid <= 0) return;
-    const bs = studentPaymentBundleSize(student);
-    const payCount = nextPaymentClassCount(student.id, classes, payments, bs);
-    const totalAmount = payCount * student.pricePerClass;
-    const extra =
-      unpaid > payCount
-        ? ` (${unpaid} unpaid units — this payment clears the oldest ${payCount} units.)`
-        : "";
-    const confirmed = await showConfirm({
-      title: "Record payment?",
-      message: `${formatRs(totalAmount)} for ${payCount} billing unit${payCount === 1 ? "" : "s"}?${extra} Oldest unpaid units are covered first; the rest count toward the next block (up to ${bs} units per tap).`,
-      confirmLabel: "Record payment",
-      cancelLabel: "Not yet",
-    });
-    if (!confirmed) return;
-    const pref = await addDoc(collection(db, "users", uid, "payments"), {
-      studentId: student.id,
-      studentName: student.name,
-      subject: student.subject,
-      classCount: payCount,
-      pricePerClass: student.pricePerClass,
-      totalAmount,
-      date: todayYYYYMMDD(),
-      collectedAt: serverTimestamp(),
-    });
-    setUndoPayment({
-      id: pref.id,
-      line: `${formatRs(totalAmount)} · ${student.name}`,
-    });
+  if (loadError) {
+    return (
+      <div className="tt-page">
+        {hero}
+        <LoadError error={loadError} />
+      </div>
+    );
   }
 
   return (
     <>
     <div className="tt-page">
-      <PageHero
-        eyebrow="Overview"
-        title="Dashboard"
-        subtitle="Totals for your tutoring practice — who owes you, bundles to collect, and quick entry to profiles."
-      />
+      {hero}
 
       {loading ? (
         <div className="mt-8">
@@ -161,6 +131,7 @@ export default function Dashboard() {
               bundlePayCount={payCnt}
               bundleAmountRs={formatRs(payCnt * s.pricePerClass)}
               bundleSize={bs}
+              busy={collectingId !== null}
               onCollect={collect}
             />
             );
@@ -233,18 +204,7 @@ export default function Dashboard() {
         </div>
       )}
     </div>
-    {undoPayment ? (
-      <PaymentUndoBar
-        uid={user.uid}
-        paymentId={undoPayment.id}
-        summaryLine={`Recorded: ${undoPayment.line}. Mistake? Undo within 30s or delete later in Income.`}
-        onUndoComplete={() => {
-          dismissUndo();
-          showToast("Payment removed — unpaid counts updated.");
-        }}
-        onExpire={dismissUndo}
-      />
-    ) : null}
+    {undoBar}
     </>
   );
 }

@@ -23,5 +23,36 @@ export default defineConfig(({ mode }) => {
         },
       },
     ],
+    build: {
+      rolldownOptions: {
+        output: {
+          // Vendor code changes far less often than app code: separate chunks stay cached
+          // across deploys and keep each file under the 500 kB warning. `$initial` limits the
+          // groups to startup code, so lazily imported parts (Analytics) stay in their own chunk.
+          codeSplitting: {
+            groups: [
+              {
+                name: "firestore",
+                test: /node_modules[\\/]@firebase[\\/](firestore|webchannel-wrapper)[\\/]/,
+                tags: ["$initial"],
+                priority: 3,
+              },
+              {
+                name: "firebase",
+                test: /node_modules[\\/](@firebase|firebase|idb|tslib)[\\/]/,
+                tags: ["$initial"],
+                priority: 2,
+              },
+              {
+                name: "react",
+                test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler|cookie|set-cookie-parser)[\\/]/,
+                tags: ["$initial"],
+                priority: 1,
+              },
+            ],
+          },
+        },
+      },
+    },
   };
 });
