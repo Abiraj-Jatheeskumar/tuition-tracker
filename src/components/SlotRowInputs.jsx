@@ -24,7 +24,7 @@ export function SlotRowInputs({ row, onChange, onRemove, showRemove }) {
   const timeId = `slot-time-${row.key || row.id || "x"}`;
 
   return (
-    <div className="grid gap-4 rounded-2xl border border-[rgba(28,27,24,0.06)] bg-[rgba(255,255,255,0.72)] px-4 py-4 sm:grid-cols-12 sm:gap-4 sm:gap-y-4">
+    <div className="grid gap-4 rounded-2xl border border-[rgba(15,23,42,0.06)] bg-[rgba(255,255,255,0.72)] px-4 py-4 sm:grid-cols-12 sm:gap-4 sm:gap-y-4">
       <label className="flex flex-col sm:col-span-4 lg:col-span-3" htmlFor={dayId}>
         <span className="block text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">Day</span>
         <select

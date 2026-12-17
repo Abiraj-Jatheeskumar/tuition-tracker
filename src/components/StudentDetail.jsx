@@ -18,6 +18,7 @@ import { usePayments } from "../hooks/usePayments";
 import { useCollectPayment } from "../hooks/useCollectPayment";
 import LoadError from "./LoadError";
 import StudentWeeklySchedule from "./StudentWeeklySchedule";
+import StatTile from "./StatTile";
 import StudentEditorModal from "./StudentEditorModal";
 import {
   AVATAR_COLORS,
@@ -238,7 +239,7 @@ export default function StudentDetail() {
         <button
           type="button"
           onClick={() => navigate("/students")}
-          className="rounded-lg px-1 text-sm font-semibold text-[var(--muted)] transition hover:bg-[rgba(13,74,53,0.06)] hover:text-[var(--text)]"
+          className="-ml-2 inline-flex min-h-11 items-center rounded-xl px-2 text-sm font-semibold text-[var(--muted)] transition hover:bg-[rgba(21,41,107,0.06)] hover:text-[var(--text)]"
         >
           ← Students
         </button>
@@ -268,15 +269,15 @@ export default function StudentDetail() {
       <button
         type="button"
         onClick={() => navigate(-1)}
-        className="rounded-lg px-1 text-sm font-semibold text-[var(--muted)] transition hover:bg-[rgba(13,74,53,0.06)] hover:text-[var(--text)]"
+        className="-ml-2 inline-flex min-h-11 items-center rounded-xl px-2 text-sm font-semibold text-[var(--muted)] transition hover:bg-[rgba(21,41,107,0.06)] hover:text-[var(--text)]"
       >
         ← Back
       </button>
 
       {loading || !student ? (
         <div className="mt-6 space-y-4">
-          <div className="skeleton-pulse h-28 rounded-2xl border border-[rgba(28,27,24,0.06)] bg-white/50 shadow-sm" />
-          <div className="skeleton-pulse min-h-[200px] rounded-2xl border border-[rgba(28,27,24,0.06)] bg-white/50 shadow-sm" />
+          <div className="skeleton-pulse h-28 rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white/50 shadow-sm" />
+          <div className="skeleton-pulse min-h-[200px] rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white/50 shadow-sm" />
         </div>
       ) : (
         <>
@@ -305,7 +306,7 @@ export default function StudentDetail() {
               <button
                 type="button"
                 onClick={() => setEditOpen(true)}
-                className="tt-btn-ghost min-h-11 px-6 text-[var(--accent)] hover:border-[rgba(13,74,53,0.28)] hover:bg-[rgba(13,74,53,0.06)]"
+                className="tt-btn-ghost min-h-11 px-6 text-[var(--accent)] hover:border-[rgba(21,41,107,0.28)] hover:bg-[rgba(21,41,107,0.06)]"
               >
                 Edit profile
               </button>
@@ -353,71 +354,10 @@ export default function StudentDetail() {
             </div>
           ) : null}
 
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="tt-stat">
-              <div className="relative z-[1] text-sm font-medium text-[var(--muted)] md:text-xs">Unpaid units</div>
-              <div className="relative z-[1] mt-1 font-mono-nums text-2xl font-bold tracking-tighter text-[var(--text)]">{unpaid}</div>
-            </div>
-            <div className="tt-stat">
-              <div className="relative z-[1] text-sm font-medium text-[var(--muted)] md:text-xs">Sessions / units logged</div>
-              <div className="relative z-[1] mt-1 font-mono-nums text-2xl font-bold tracking-tighter text-[var(--text)]">
-                {totalLogged} <span className="text-base font-semibold text-[var(--muted)]">/ {unitsLogged}</span>
-              </div>
-            </div>
-            <div className="tt-stat">
-              <div className="relative z-[1] text-sm font-medium text-[var(--muted)] md:text-xs">Units paid (payments)</div>
-              <div className="relative z-[1] mt-1 font-mono-nums text-2xl font-bold tracking-tighter text-[var(--text)]">{paidCount}</div>
-            </div>
-            <div className="tt-stat">
-              <div className="relative z-[1] text-sm font-medium text-[var(--muted)] md:text-xs">Total earned from this student</div>
-              <div className="relative z-[1] mt-1 font-mono-nums text-2xl font-bold tracking-tighter text-[var(--text)]">{formatRs(earned)}</div>
-            </div>
-          </div>
-
-          <div className="tt-card mt-8 border px-5 py-5">
-            <div className="font-display text-[0.9375rem] font-semibold text-[var(--text)]">
-              Progress ({bundlePos}/{bundleSize} toward next collection · {unpaid} unpaid units)
-            </div>
-            <p className="mt-1 text-xs leading-snug text-[var(--muted)] md:text-[11px]">
-              One unit = your standard rate ({formatRs(student.pricePerClass)}). Longer sessions can count as 2+ units when you log them.
-            </p>
-            <div className="mt-4 h-3 w-full overflow-hidden rounded-full bg-[rgba(28,27,24,0.09)] shadow-inner">
-              <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: color.fg }} />
-            </div>
-            {segmentCount > 0 ? (
-              <div className="mt-4 flex justify-between gap-1">
-                {Array.from({ length: segmentCount }).map((_, i) => (
-                  <div
-                    key={i}
-                    className={`h-3 min-w-0 flex-1 rounded-full shadow-inner transition ${i < filledSegments ? "bg-gradient-to-br from-[var(--accent-bright)] to-[var(--accent)]" : "bg-[rgba(28,27,24,0.07)]"}`}
-                  />
-                ))}
-              </div>
-            ) : null}
-            {unpaid > 0 && unpaid < bundleSize ? (
-              <div className="mt-5 flex flex-col gap-3 border-t border-[rgba(28,27,24,0.07)] pt-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-xs leading-snug text-[var(--muted)]">
-                  Settling before the block is full? Record the {unpaid} unpaid unit{unpaid === 1 ? "" : "s"} now for{" "}
-                  <span className="font-mono-nums font-semibold text-[var(--text)]">{collectAmountRs}</span>.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => collect(student)}
-                  disabled={collecting}
-                  className="tt-btn-ghost min-h-11 shrink-0 px-5 text-[0.8125rem] text-[var(--accent)] hover:border-[rgba(13,74,53,0.28)] hover:bg-[rgba(13,74,53,0.06)]"
-                >
-                  Record payment now
-                </button>
-              </div>
-            ) : null}
-          </div>
-
-          <StudentWeeklySchedule student={student} />
-
-          <form onSubmit={handleLogClass} className="tt-card mt-8 border px-5 py-5">
+          <form onSubmit={handleLogClass} className="tt-card mt-5 border px-5 py-5">
             <h2 className="font-display text-[0.9375rem] font-semibold text-[var(--text)]">Log a class</h2>
             <p className="mt-1 text-xs leading-relaxed text-[var(--muted)] md:text-[11px]">
-              Billable units set how much this session counts toward payment (e.g. 2 for a double-length lesson at the same hourly rate).
+              Use 2 units for a double-length lesson.
             </p>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <label className="block text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
@@ -454,6 +394,55 @@ export default function StudentDetail() {
             </button>
           </form>
 
+          <div className="tt-card mt-6 border px-5 py-5">
+            <div className="font-display text-[0.9375rem] font-semibold text-[var(--text)]">
+              Progress ({bundlePos}/{bundleSize} toward next collection · {unpaid} unpaid units)
+            </div>
+            <p className="mt-1 text-xs leading-snug text-[var(--muted)] md:text-[11px]">
+              One unit = your standard rate ({formatRs(student.pricePerClass)}). Longer sessions can count as 2+ units when you log them.
+            </p>
+            <div className="mt-4 h-3 w-full overflow-hidden rounded-full bg-[rgba(15,23,42,0.09)] shadow-inner">
+              <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: color.fg }} />
+            </div>
+            {segmentCount > 0 ? (
+              <div className="mt-4 flex justify-between gap-1">
+                {Array.from({ length: segmentCount }).map((_, i) => (
+                  <div
+                    key={i}
+                    className={`h-3 min-w-0 flex-1 rounded-full shadow-inner transition ${i < filledSegments ? "bg-gradient-to-br from-[var(--gold-soft)] to-[var(--gold-deep)]" : "bg-[rgba(15,23,42,0.07)]"}`}
+                  />
+                ))}
+              </div>
+            ) : null}
+            {unpaid > 0 && unpaid < bundleSize ? (
+              <div className="mt-5 flex flex-col gap-3 border-t border-[rgba(15,23,42,0.07)] pt-4 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs leading-snug text-[var(--muted)]">
+                  Settling before the block is full? Record the {unpaid} unpaid unit{unpaid === 1 ? "" : "s"} now for{" "}
+                  <span className="font-mono-nums font-semibold text-[var(--text)]">{collectAmountRs}</span>.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => collect(student)}
+                  disabled={collecting}
+                  className="tt-btn-ghost min-h-11 shrink-0 px-5 text-[0.8125rem] text-[var(--accent)] hover:border-[rgba(21,41,107,0.28)] hover:bg-[rgba(21,41,107,0.06)]"
+                >
+                  Record payment now
+                </button>
+              </div>
+            ) : null}
+          </div>
+
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            <StatTile label="Unpaid units" value={unpaid} tone={unpaid > 0 ? "coral" : "teal"} icon="clock" />
+            <StatTile label="Sessions / units" value={totalLogged} suffix={`/ ${unitsLogged}`} tone="violet" icon="book" />
+            <StatTile label="Units paid" value={paidCount} tone="blue" icon="check" />
+            <StatTile label="Total earned" prefix="Rs." value={earned.toLocaleString()} tone="gold" icon="wallet" />
+          </div>
+
+
+          <StudentWeeklySchedule student={student} />
+
+
           <h2 className="tt-section-title mt-10">Class history</h2>
           <p className="mt-2 max-w-2xl text-xs leading-relaxed text-[var(--muted)]">
             Sessions stay here forever. Collecting payment clears the oldest unpaid billable units first — it does not delete rows. Remove or edit a payment from{" "}
@@ -483,7 +472,7 @@ export default function StudentDetail() {
                   >
                     <div className="flex min-w-0 flex-1 items-start gap-3">
                       <div
-                        className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl font-mono-nums text-sm font-bold shadow-sm ${paid ? "bg-[rgba(13,74,53,0.12)] text-[var(--accent)]" : partial ? "bg-[rgba(180,130,20,0.12)] text-[#92400e]" : "bg-[rgba(28,27,24,0.06)] text-[var(--muted)]"}`}
+                        className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl font-mono-nums text-sm font-bold shadow-sm ${paid ? "bg-[rgba(21,41,107,0.12)] text-[var(--accent)]" : partial ? "bg-[rgba(180,130,20,0.12)] text-[#92400e]" : "bg-[rgba(15,23,42,0.06)] text-[var(--muted)]"}`}
                       >
                         <span>{num}</span>
                         {u !== 1 ? <span className="text-[10px] font-semibold leading-none opacity-90 min-[400px]:text-[11px]">{u}u</span> : null}
@@ -493,9 +482,9 @@ export default function StudentDetail() {
                         {c.note ? <div className="break-words text-xs leading-snug text-[var(--muted)]">{c.note}</div> : null}
                       </div>
                     </div>
-                    <div className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-[rgba(28,27,24,0.06)] pt-3 sm:flex-nowrap sm:border-0 sm:pt-0">
+                    <div className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-[rgba(15,23,42,0.06)] pt-3 sm:flex-nowrap sm:border-0 sm:pt-0">
                       {paid ? (
-                        <span className="rounded-full bg-[rgba(13,74,53,0.1)] px-2.5 py-0.5 font-display text-[11px] font-bold uppercase tracking-wider text-[var(--accent)] sm:text-[10px]">
+                        <span className="rounded-full bg-[rgba(21,41,107,0.1)] px-2.5 py-0.5 font-display text-[11px] font-bold uppercase tracking-wider text-[var(--accent)] sm:text-[10px]">
                           PAID
                         </span>
                       ) : null}

@@ -160,10 +160,10 @@ export default function AddStudent() {
       <PageHero
         eyebrow="Profiles"
         title="Students"
-        subtitle="Add learners, edit their rate or subject, or remove profiles — timetable slots stay on each student detail page."
+        subtitle="Add a learner, or edit and remove existing ones."
       />
 
-      <form onSubmit={handleSubmit} className="tt-card mt-2 border px-6 py-6 shadow-xl shadow-emerald-900/[0.06]">
+      <form onSubmit={handleSubmit} className="tt-card mt-2 border px-6 py-6 shadow-xl shadow-slate-900/[0.06]">
         <label className="block text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
           Student name *
           <input required value={name} onChange={(e) => setName(e.target.value)} className="tt-input mt-2" />
@@ -201,7 +201,7 @@ export default function AddStudent() {
             onChange={(e) => setPaymentBundleSize(e.target.value)}
             className="tt-input mt-2 font-mono-nums"
           />
-          <span className="mt-1 block text-[11px] leading-snug text-[var(--muted)]">
+          <span className="mt-1.5 block text-xs font-normal normal-case leading-snug tracking-normal text-[var(--muted)]">
             Each &ldquo;Got payment&rdquo; clears up to this many billable units (default 10). Set 5 if they settle every five units.
           </span>
         </label>
@@ -210,7 +210,7 @@ export default function AddStudent() {
           <input value={phone} onChange={(e) => setPhone(e.target.value)} className="tt-input mt-2" />
         </label>
 
-        <div className="mt-8 rounded-2xl border border-[rgba(13,74,53,0.14)] bg-[rgba(232,242,235,0.35)] px-4 py-4 sm:px-5">
+        <div className="mt-8 rounded-2xl border border-[rgba(21,41,107,0.14)] bg-[rgba(236,240,252,0.35)] px-4 py-4 sm:px-5">
           <p className="font-display text-[0.9375rem] font-semibold text-[var(--text)]">Weekly timetable (optional)</p>
           <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">
             One row per recurring lesson — same subject as above. Use the day dropdown and clock picker for time.
@@ -263,7 +263,7 @@ export default function AddStudent() {
       ) : loading ? (
         <div className="mt-4 space-y-3">
           {[1, 2].map((i) => (
-            <div key={i} className="skeleton-pulse h-16 rounded-2xl border border-[rgba(28,27,24,0.06)] bg-white/50 shadow-sm" />
+            <div key={i} className="skeleton-pulse h-16 rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white/50 shadow-sm" />
           ))}
         </div>
       ) : students.length === 0 ? (
@@ -291,7 +291,7 @@ export default function AddStudent() {
                 <button
                   type="button"
                   onClick={() => setEditing(s)}
-                  className="tt-btn-ghost min-h-11 px-5 text-[var(--accent)] hover:border-[rgba(13,74,53,0.28)] hover:bg-[rgba(13,74,53,0.06)]"
+                  className="tt-btn-ghost min-h-11 px-5 text-[var(--accent)] hover:border-[rgba(21,41,107,0.28)] hover:bg-[rgba(21,41,107,0.06)]"
                 >
                   Edit
                 </button>

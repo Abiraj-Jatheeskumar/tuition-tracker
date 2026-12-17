@@ -1,6 +1,8 @@
 import { NavLink } from "react-router-dom";
 import { signOut } from "firebase/auth";
 import { auth } from "../firebase";
+import { BRAND } from "../brand";
+import BrandLine from "./BrandLine";
 
 const navItems = [
   {
@@ -73,30 +75,33 @@ export default function Sidebar({ user, onBackup, backingUp = false }) {
   const display = (user?.displayName || "").trim() || "Your account";
   const email = (user?.email || "").trim();
 
+  const rowBtn =
+    "group flex w-full items-center gap-2.5 px-3.5 py-3 text-left font-display text-[0.8125rem] font-semibold text-[var(--on-navy)] outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--gold)]";
+  const rowIcon =
+    "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.05)] text-[var(--on-navy-muted)] transition-[border-color,background-color,color] duration-200";
+
   return (
     <aside className="tt-sidebar tt-sidebar-rail hidden h-full min-h-0 w-[268px] shrink-0 flex-col md:flex">
-      <div className="relative overflow-hidden border-b border-[rgba(28,27,24,0.07)] px-4 py-5">
-        <div aria-hidden className="pointer-events-none absolute -right-8 top-0 h-24 w-24 rounded-full bg-[radial-gradient(circle,rgba(26,122,92,0.18)_0%,transparent_70%)]" />
-        <div className="relative flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[var(--accent-bright)] via-[#1b6b50] to-[#4338ca] font-display text-sm font-bold text-white shadow-lg shadow-emerald-900/25 ring-2 ring-white/40">
-            TT
-          </div>
-          <div className="min-w-0 pt-0.5">
-            <div className="font-display text-[1.05rem] font-extrabold leading-tight tracking-tighter text-[var(--text)]">
-              Tuition
-              <span className="bg-gradient-to-r from-[var(--accent-bright)] to-[var(--violet)] bg-clip-text text-transparent">
-                Tracker
-              </span>
-            </div>
-            <p className="mt-1 font-display text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
-              Workspace
+      <div className="relative border-b border-[rgba(255,255,255,0.07)] px-4 py-5">
+        <div className="flex items-center gap-3">
+          <img
+            src={BRAND.avatar}
+            alt=""
+            width="48"
+            height="48"
+            className="tt-brand-avatar h-12 w-12 shrink-0"
+          />
+          <div className="min-w-0">
+            <BrandLine className="text-[0.9375rem]" />
+            <p className="mt-1 font-display text-[0.8125rem] font-semibold tracking-tight text-[var(--on-navy-muted)]">
+              Tuition Tracker
             </p>
           </div>
         </div>
       </div>
 
-      <nav className="scrollbar-thin flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overflow-x-hidden p-3" aria-label="Main">
-        <p className="mb-2 px-2 pt-2 font-display text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-[var(--muted)]/85">
+      <nav className="scrollbar-thin flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden p-3" aria-label="Main">
+        <p className="mb-1.5 px-2 pt-2 font-display text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-[var(--on-navy-muted)]">
           Navigate
         </p>
         {navItems.map((item) => (
@@ -105,20 +110,20 @@ export default function Sidebar({ user, onBackup, backingUp = false }) {
             to={item.to}
             end={item.to === "/dashboard"}
             className={({ isActive }) =>
-              `group tt-sidebar-link relative flex cursor-pointer gap-3 rounded-xl border border-transparent px-2.5 py-2.5 text-left outline-none transition-all duration-200 focus-visible:ring-2 focus-visible:ring-[var(--accent-bright)] focus-visible:ring-offset-2 ${
+              `group relative flex cursor-pointer gap-3 rounded-xl border px-2.5 py-2.5 text-left outline-none transition-all duration-200 focus-visible:ring-2 focus-visible:ring-[var(--gold)] ${
                 isActive
-                  ? "border-[rgba(26,122,92,0.28)] bg-gradient-to-br from-[rgba(232,248,239,0.95)] via-white/95 to-[rgba(239,237,253,0.55)] shadow-[0_14px_32px_-22px_rgba(13,74,53,0.65),inset_0_1px_0_rgba(255,255,255,0.9)]"
-                  : "hover:border-[rgba(28,27,24,0.06)] hover:bg-white/70 hover:shadow-[0_12px_28px_-26px_rgba(0,0,0,0.18)] active:scale-[0.99]"
+                  ? "border-[rgba(245,179,1,0.35)] bg-[linear-gradient(135deg,rgba(245,179,1,0.16)_0%,rgba(245,179,1,0.04)_100%)] shadow-[0_14px_32px_-22px_rgba(245,179,1,0.6)]"
+                  : "border-transparent hover:border-[rgba(255,255,255,0.08)] hover:bg-[rgba(255,255,255,0.05)] active:scale-[0.99]"
               }`
             }
           >
             {({ isActive }) => (
               <>
                 <span
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border shadow-sm transition-colors duration-200 ${
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors duration-200 ${
                     isActive
-                      ? "border-[rgba(26,122,92,0.35)] bg-white text-[var(--accent)] shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] ring-2 ring-[rgba(26,122,92,0.12)]"
-                      : "border-[rgba(28,27,24,0.06)] bg-[rgba(255,255,255,0.55)] text-[var(--muted)] group-hover:border-[rgba(26,122,92,0.2)] group-hover:text-[var(--accent)] group-hover:shadow-md"
+                      ? "border-[rgba(245,179,1,0.5)] bg-[linear-gradient(135deg,var(--gold-soft),var(--gold))] text-[var(--navy-900)] shadow-[0_6px_18px_-6px_rgba(245,179,1,0.7)]"
+                      : "border-[rgba(255,255,255,0.08)] bg-[rgba(255,255,255,0.04)] text-[var(--on-navy-muted)] group-hover:text-[var(--gold-soft)]"
                   }`}
                 >
                   {item.icon(`${iconCls} ${isActive ? "scale-105" : ""}`)}
@@ -126,19 +131,19 @@ export default function Sidebar({ user, onBackup, backingUp = false }) {
                 <span className="min-w-0 flex-1">
                   <span
                     className={`block font-display text-[0.9375rem] font-semibold leading-tight tracking-tight ${
-                      isActive ? "text-[var(--text)]" : "text-[var(--text)]/90 group-hover:text-[var(--text)]"
+                      isActive ? "text-white" : "text-[var(--on-navy)]/90 group-hover:text-white"
                     }`}
                   >
                     {item.label}
                   </span>
-                  <span className="mt-0.5 block truncate text-[0.6875rem] font-medium text-[var(--muted)] group-hover:text-[var(--muted)]">
+                  <span className={`mt-0.5 block truncate text-[0.6875rem] font-medium ${isActive ? "text-[var(--gold-soft)]/90" : "text-[var(--on-navy-muted)]"}`}>
                     {item.desc}
                   </span>
                 </span>
                 {isActive ? (
                   <span
                     aria-hidden
-                    className="absolute left-0 top-1/2 h-8 w-1 -translate-y-1/2 rounded-r-full bg-gradient-to-b from-[var(--accent-bright)] to-[var(--violet)] shadow-[0_0_12px_rgba(26,122,92,0.45)]"
+                    className="absolute left-0 top-1/2 h-8 w-1 -translate-y-1/2 rounded-r-full bg-gradient-to-b from-[var(--gold-soft)] to-[var(--gold-deep)] shadow-[0_0_12px_rgba(245,179,1,0.6)]"
                   />
                 ) : null}
               </>
@@ -147,44 +152,44 @@ export default function Sidebar({ user, onBackup, backingUp = false }) {
         ))}
       </nav>
 
-      <div className="border-t border-[rgba(28,27,24,0.07)] p-3">
-        <div className="overflow-hidden rounded-2xl border border-[rgba(28,27,24,0.08)] bg-[linear-gradient(165deg,rgba(255,255,255,0.98)_0%,rgba(252,250,246,0.94)_45%,rgba(239,244,241,0.42)_100%)] shadow-[0_16px_40px_-28px_rgba(13,74,53,0.22),inset_0_1px_0_rgba(255,255,255,0.9)] ring-1 ring-[rgba(255,255,255,0.7)]">
+      <div className="border-t border-[rgba(255,255,255,0.07)] p-3">
+        <div className="overflow-hidden rounded-2xl border border-[rgba(255,255,255,0.08)] bg-[rgba(255,255,255,0.04)]">
           <div className="flex items-center gap-3 px-3.5 py-3.5">
             {user?.photoURL ? (
               <img
                 src={user.photoURL}
                 alt=""
                 referrerPolicy="no-referrer"
-                className="h-12 w-12 shrink-0 rounded-[0.875rem] border-2 border-white object-cover shadow-[0_6px_16px_-6px_rgba(15,23,42,0.25)] ring-1 ring-[rgba(28,27,24,0.06)]"
+                className="h-11 w-11 shrink-0 rounded-[0.875rem] border border-[rgba(255,255,255,0.15)] object-cover"
               />
             ) : (
               <div
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[0.875rem] border border-[rgba(28,27,24,0.07)] bg-gradient-to-br from-[rgba(232,242,235,0.95)] to-[rgba(237,233,254,0.65)] font-display text-[0.9375rem] font-bold text-[var(--accent)] shadow-inner"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[0.875rem] border border-[rgba(245,179,1,0.35)] bg-[rgba(245,179,1,0.12)] font-display text-[0.9375rem] font-bold text-[var(--gold-soft)]"
                 aria-hidden
               >
                 {(display[0] || email[0] || "?").toUpperCase()}
               </div>
             )}
             <div className="min-w-0 flex-1">
-              <p className="font-display text-[0.625rem] font-bold uppercase tracking-[0.16em] text-[var(--muted)]">Signed in with Google</p>
-              <p className="mt-1 truncate font-display text-[0.875rem] font-semibold leading-tight tracking-tight text-[var(--text)]">{display}</p>
+              <p className="font-display text-[0.625rem] font-bold uppercase tracking-[0.16em] text-[var(--on-navy-muted)]">Signed in with Google</p>
+              <p className="mt-1 truncate font-display text-[0.875rem] font-semibold leading-tight tracking-tight text-white">{display}</p>
               {email ? (
-                <p className="mt-0.5 truncate font-mono-nums text-[11px] font-medium leading-snug text-[var(--muted)]" title={email}>
+                <p className="mt-0.5 truncate font-mono-nums text-[11px] font-medium leading-snug text-[var(--on-navy-muted)]" title={email}>
                   {email}
                 </p>
               ) : (
-                <p className="mt-0.5 text-[11px] font-medium italic text-[var(--muted)]/80">No email on this account</p>
+                <p className="mt-0.5 text-[11px] font-medium italic text-[var(--on-navy-muted)]">No email on this account</p>
               )}
             </div>
           </div>
-          <div className="h-px bg-[linear-gradient(90deg,transparent,rgba(28,27,24,0.08),transparent)]" aria-hidden />
+          <div className="h-px bg-[rgba(255,255,255,0.07)]" aria-hidden />
           <button
             type="button"
             onClick={onBackup}
             disabled={backingUp}
-            className="group flex w-full items-center gap-2.5 px-3.5 py-3 text-left font-display text-[0.8125rem] font-semibold text-[var(--muted)] outline-none transition-colors duration-200 hover:bg-[rgba(26,122,92,0.06)] hover:text-[var(--accent)] focus-visible:bg-[rgba(26,122,92,0.06)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent-bright)] disabled:cursor-wait disabled:opacity-70"
+            className={`${rowBtn} hover:bg-[rgba(245,179,1,0.08)] hover:text-[var(--gold-soft)] disabled:cursor-wait disabled:opacity-70`}
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[rgba(28,27,24,0.06)] bg-white/80 text-[var(--muted)] shadow-sm transition-[border-color,background-color,color] duration-200 group-hover:border-[rgba(26,122,92,0.22)] group-hover:bg-[rgba(232,248,239,0.7)] group-hover:text-[var(--accent)]">
+            <span className={`${rowIcon} group-hover:border-[rgba(245,179,1,0.45)] group-hover:text-[var(--gold-soft)]`}>
               <svg className="h-[1.05rem] w-[1.05rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M12 3v12" />
                 <path d="M7 10l5 5 5-5" />
@@ -193,16 +198,16 @@ export default function Sidebar({ user, onBackup, backingUp = false }) {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block leading-tight">{backingUp ? "Preparing backup…" : "Download backup"}</span>
-              <span className="mt-0.5 block text-[10px] font-normal text-[var(--muted)]/90 group-hover:text-[var(--accent)]/80">All your data as one file</span>
+              <span className="mt-0.5 block text-[10px] font-normal text-[var(--on-navy-muted)]">All your data as one file</span>
             </span>
           </button>
-          <div className="h-px bg-[linear-gradient(90deg,transparent,rgba(28,27,24,0.08),transparent)]" aria-hidden />
+          <div className="h-px bg-[rgba(255,255,255,0.07)]" aria-hidden />
           <button
             type="button"
             onClick={handleSignOut}
-            className="group flex w-full items-center gap-2.5 px-3.5 py-3 text-left font-display text-[0.8125rem] font-semibold text-[var(--muted)] outline-none transition-colors duration-200 hover:bg-[rgba(197,48,48,0.06)] hover:text-[var(--red)] focus-visible:bg-[rgba(197,48,48,0.06)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent-bright)]"
+            className={`${rowBtn} hover:bg-[rgba(239,68,68,0.1)] hover:text-[#fca5a5]`}
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[rgba(28,27,24,0.06)] bg-white/80 text-[var(--muted)] shadow-sm transition-[border-color,background-color,color] duration-200 group-hover:border-[rgba(197,48,48,0.22)] group-hover:bg-[rgba(254,242,242,0.65)] group-hover:text-[var(--red)]">
+            <span className={`${rowIcon} group-hover:border-[rgba(248,113,113,0.45)] group-hover:text-[#fca5a5]`}>
               <svg className="h-[1.05rem] w-[1.05rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
                 <path d="M16 17l5-5-5-5" />
@@ -211,7 +216,7 @@ export default function Sidebar({ user, onBackup, backingUp = false }) {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block leading-tight">Sign out</span>
-              <span className="mt-0.5 block text-[10px] font-normal text-[var(--muted)]/90 group-hover:text-[var(--red)]/80">Leave this workspace</span>
+              <span className="mt-0.5 block text-[10px] font-normal text-[var(--on-navy-muted)]">Leave this workspace</span>
             </span>
           </button>
         </div>

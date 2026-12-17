@@ -72,7 +72,7 @@ export default function StudentWeeklySchedule({ student }) {
   }
 
   return (
-    <div className="tt-card mt-8 border px-5 py-5 shadow-lg shadow-emerald-900/5">
+    <div className="tt-card mt-8 border px-5 py-5 shadow-lg shadow-slate-900/5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-display text-[0.9375rem] font-semibold text-[var(--text)]">Weekly timetable</h2>
@@ -85,7 +85,7 @@ export default function StudentWeeklySchedule({ student }) {
       {error ? (
         <LoadError error={error} className="mt-4" />
       ) : loading ? (
-        <div className="mt-4 skeleton-pulse h-24 rounded-2xl border border-[rgba(28,27,24,0.06)] bg-white/50 shadow-sm" />
+        <div className="mt-4 skeleton-pulse h-24 rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white/50 shadow-sm" />
       ) : slots.length === 0 ? (
         <p className="mt-4 text-sm text-[var(--muted)]">No fixed slots yet. Add below.</p>
       ) : (
@@ -106,7 +106,7 @@ export default function StudentWeeklySchedule({ student }) {
                   >
                     {SUBJECT_LABELS[s.subject || student.subject] || s.subject}
                   </span>
-                  <span className="rounded-full bg-[rgba(28,27,24,0.06)] px-2 py-0.5 font-mono-nums text-[11px] font-medium text-[var(--muted)]">
+                  <span className="rounded-full bg-[rgba(15,23,42,0.06)] px-2 py-0.5 font-mono-nums text-[11px] font-medium text-[var(--muted)]">
                     {s.duration || "—"}
                   </span>
                   {s.venue ? <span className="text-xs text-[var(--muted)]">{s.venue}</span> : null}
@@ -124,7 +124,7 @@ export default function StudentWeeklySchedule({ student }) {
         </ul>
       )}
 
-      <form onSubmit={handleAddScheduled} className="mt-6 border-t border-[rgba(28,27,24,0.08)] pt-6">
+      <form onSubmit={handleAddScheduled} className="mt-6 border-t border-[rgba(15,23,42,0.08)] pt-6">
         <p className="mb-4 text-xs font-semibold uppercase tracking-wide text-[var(--muted)] md:text-[11px]">Add lesson slot</p>
         <SlotRowInputs row={draft} onChange={setDraft} showRemove={false} />
         <button type="submit" disabled={saving} className="tt-btn-dark mt-4 min-h-[3rem] px-8">
